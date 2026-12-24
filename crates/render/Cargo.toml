@@ -20,7 +20,7 @@ sb4-look = { path = "../look" }
 egui = { version = "0.29", features = ["bytemuck", "default_fonts"] }
 bytemuck = "1"
 ash = { version = "0.38", features = ["loaded", "std", "debug"] }
-png = "0.17"
+png = "0.18"
 
 [dev-dependencies]
 sb4-formats = { path = "../formats", features = ["test-support"] }

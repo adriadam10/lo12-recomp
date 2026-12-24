@@ -1,0 +1,11 @@
+[package]
+name = "lo12-menu"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+lo12-update = { path = "../update" }
+
+[build-dependencies]
+cmake = "0.1"

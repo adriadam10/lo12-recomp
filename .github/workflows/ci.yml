@@ -1,0 +1,78 @@
+name: CI
+
+# Everything that needs no copy of the game: the tests of the recompiler and of what replaces the console, that the
+# program compiles, and, with an executable made for it, the way from the game's code to a library that runs.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SCCACHE_GHA_ENABLED: "true"
+  RUSTC_WRAPPER: sccache
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      RUSTC_WRAPPER: ""
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uvx ruff check --select E9,F tools
+      - run: uvx check-jsonschema --schemafile https://recomplauncher.com/schema/recomplauncher.json recomplauncher.json
+      - run: find tools -name '*.sh' -print0 | xargs -0 shellcheck -S error
+      - name: Nothing of the game
+        run: |
+          ! git ls-files | grep -iE '\.(dol|rso|rel|sel|cpk|iso|wbfs|rvz|wia|ciso|wad)$|^(game|extracted|game-build/code)/'
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/sdl3
+      - uses: mozilla-actions/sccache-action@v0.0.11
+      - run: cargo test --workspace --locked
+
+  program:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: ./.github/actions/sdl3
+      - uses: mozilla-actions/sccache-action@v0.0.11
+      - name: The program
+        run: cargo check --release --locked -p lo12-game
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    env:
+      RUSTC_WRAPPER: ""
+      CMAKE_GENERATOR: Ninja
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-rust mingw-w64-ucrt-x86_64-sdl3
+      - name: The program
+        run: cargo check --release --locked -p lo12-game
+      - name: The game's code, with the compiler the player downloads
+        run: LO12_FETCH=1 cargo test --locked -p lo12-code

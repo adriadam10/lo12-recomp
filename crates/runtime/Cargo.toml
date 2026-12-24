@@ -1,0 +1,14 @@
+[package]
+name = "sb4-runtime"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[lints.rust]
+# Set when this is built into the game's code (src/shared.rs)
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(game_code)"] }

@@ -1,0 +1,16 @@
+lo12-recomp is under the GPL-3.0 (LICENSE); its source is at https://github.com/adriadam10/lo12-recomp. The package also
+carries, each under its own licence, whose texts are in licences/:
+
+  FaceShip               GPL-3.0      the base of the recompiler and of what replaces the console
+  wiikit                 MIT          the meaning of the game's modules and of its sound program
+  Dolphin                GPL-2.0-or-later   the resampler's filter table (free DSP ROM)
+  recomp-menu            MIT          the launcher's screens
+  Dear ImGui             MIT
+  Nunito                 SIL Open Font License 1.1
+  SDL 3                  zlib
+  Rust's standard library   MIT or Apache-2.0
+  the Rust libraries in licences/rust.txt
+  GCC's libstdc++ and libgcc, and mingw-w64's runtime   GPL-3.0 with the GCC Runtime Library Exception; ZPL-2.1   (Windows)
+  AppImage's runtime     MIT          (Linux)
+
+Nothing of the game is here: its code is made on each player's machine, from their own copy.

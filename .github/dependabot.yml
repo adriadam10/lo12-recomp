@@ -1,0 +1,45 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directories: [/, /.github/actions/sdl3]
+    schedule:
+      interval: daily
+      time: "09:00"
+      timezone: Europe/Madrid
+    commit-message:
+      prefix: ci
+    groups:
+      actions-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: daily
+      time: "09:00"
+      timezone: Europe/Madrid
+    commit-message:
+      prefix: deps
+    groups:
+      cargo-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    # FaceShip's own steps: its interface, and what only its macOS build uses, which CI does not compile
+    ignore:
+      - dependency-name: egui
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: cpal
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "objc2*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  - package-ecosystem: gitsubmodule
+    directory: /
+    schedule:
+      interval: daily
+      time: "09:00"
+      timezone: Europe/Madrid
+    commit-message:
+      prefix: deps

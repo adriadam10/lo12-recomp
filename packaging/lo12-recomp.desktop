@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Mario & Sonic at the London 2012 Olympic Games
+Exec=lo12-game
+Icon=lo12-recomp
+Categories=Game;
+Terminal=false

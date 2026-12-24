@@ -1,0 +1,16 @@
+[package]
+name = "lo12-code"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
+lo12-fetch = { path = "../fetch" }
+sb4-dol = { path = "../dol" }
+sb4-recomp = { path = "../recomp" }
+liblzma = { version = "0.4", default-features = false, features = ["static"] }
+tar = { version = "0.4", default-features = false }
+
+[dev-dependencies]
+libloading = "0.9"
+sb4-runtime = { path = "../runtime" }

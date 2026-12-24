@@ -1,0 +1,3 @@
+[submodule "third_party/recomp-menu"]
+	path = third_party/recomp-menu
+	url = https://github.com/adriadam10/recomp-menu

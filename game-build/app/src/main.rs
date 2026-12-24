@@ -1,0 +1,239 @@
+//! Runs the translated game in a window.
+//!
+//! Usage: `lo12-game [--data DIR] [--disc DIR] [--play] [--seconds N] [--prepare COPY]`. The data folder (default
+//! `data`, or places.rs's from a package) keeps the settings, the console's storage, the mods and the game's files; `--disc` says where those are
+//! instead. It opens with the launcher, but with `--play`, or `--seconds`, which ends it by itself and writes a picture
+//! a second in the data folder's `shots`. `--prepare` gets the game ready from a disc image and ends (prepare.rs).
+//! For tests: `--dump-audio FILE.wav` (sound.rs) and `--press SCRIPT` (script.rs).
+
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
+mod code;
+mod ctl;
+mod draws;
+mod hold;
+mod hooks;
+mod language;
+mod mods;
+mod name;
+mod pause;
+mod places;
+mod prepare;
+mod rate;
+mod script;
+mod sound;
+mod speaker;
+mod remote;
+
+use sb4_hw::{GuestOs, Paths, Surround, boot};
+use lo12_code::GAME_ID;
+use sb4_runtime::Mem;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Duration;
+
+type AnyResult<T> = Result<T, Box<dyn std::error::Error>>;
+
+/// Guest calls nest as host calls, so the guest's first thread gets a deep host stack.
+const MAIN_THREAD_STACK: usize = 256 << 20;
+const GUEST_OS: GuestOs = GuestOs { dispatch_interrupt: 0x802e_5860, decrementer_callback: 0x802d_f930 };
+
+static FRAMES: AtomicU64 = AtomicU64::new(0);
+static DRAWS: AtomicU64 = AtomicU64::new(0);
+
+struct Options {
+    data: PathBuf,
+    disc: Option<PathBuf>,
+    play: bool,
+    seconds: Option<u64>,
+    prepare: Option<PathBuf>,
+    again: bool,
+    dump_audio: Option<PathBuf>,
+    press: Option<script::Script>,
+}
+
+impl Options {
+    fn disc(&self) -> PathBuf {
+        self.disc.clone().unwrap_or_else(|| self.data.join("game"))
+    }
+}
+
+fn options() -> AnyResult<Options> {
+    let mut options = Options { data: places::data(), disc: None, play: false, seconds: None, prepare: None, again: false, dump_audio: None, press: None };
+    let mut args = std::env::args().skip(1);
+    while let Some(flag) = args.next() {
+        let switch = match flag.as_str() {
+            "--play" => Some(&mut options.play),
+            "--again" => Some(&mut options.again),
+            _ => None,
+        };
+        if let Some(switch) = switch {
+            *switch = true;
+            continue;
+        }
+        let value = args.next().ok_or_else(|| format!("{flag} needs a value"))?;
+        match flag.as_str() {
+            "--data" => options.data = value.into(),
+            "--disc" => options.disc = Some(value.into()),
+            "--prepare" => options.prepare = Some(value.into()),
+            "--dump-audio" => options.dump_audio = Some(value.into()),
+            "--press" => options.press = Some(value.parse()?),
+            "--seconds" => options.seconds = Some(value.parse()?),
+            _ => return Err(format!("unknown option {flag}").into()),
+        }
+    }
+    Ok(options)
+}
+
+fn main() -> AnyResult<()> {
+    let options = options()?;
+    let (data, disc) = (options.data.clone(), options.disc());
+    if let Some(copy) = &options.prepare {
+        return Ok(prepare::run(copy, &disc, &data, options.again)?);
+    }
+    // (A timed run has a launcher only if a script plays it.)
+    let shown = options.seconds.is_none() || std::env::var_os("RECOMP_MENU_SCRIPT").is_some();
+    if shown && launcher(&options)? == lo12_menu::Leave::Quit {
+        return Ok(());
+    }
+    places::log_to(&data.join("logs"))?;
+    let settings = lo12_menu::Settings::read(&data.join("settings.ini"))?;
+    mods::turn_on(&data.join("mods"))?;
+    let dol = sb4_dol::Dol::parse(std::fs::read(disc.join("sys/main.dol"))?)?;
+    let (boot_bin, bi2_bin, fst_bin, ios) = boot::read_boot_files(&disc)?;
+    let id = String::from_utf8_lossy(&boot_bin[..6]);
+    if id != GAME_ID {
+        return Err(format!("this copy is {id}; the program needs {GAME_ID}").into());
+    }
+    sb4_hw::crash::install(
+        sb4_hw::crash::Config { dir: data.join("crashes"), version: places::VERSION.unwrap_or("dev").into(), settings: format!("{settings:?}") },
+        None,
+    );
+    sb4_render::on_failure(sb4_hw::crash::report_error);
+    let mem = Mem::new();
+    sb4_hw::crash::attach_memory(mem);
+    for section in &dol.sections {
+        mem.write_bytes(section.address, dol.section_bytes(section));
+    }
+    let ios_version = ios.ok_or("tmd.bin does not say which system software the game wants")?;
+    boot::setup(mem, &boot::BootImage { boot_bin: &boot_bin, bi2_bin: &bi2_bin, fst_bin: &fst_bin, ios_version });
+    mods::write(mem, &dol);
+    code::load(&data.join("code"))?;
+    let _ = sb4_hw::EXIT.set(sb4_render::exit);
+    pause::install(&places::manifest(), data.join("settings.ini"), settings.clone())?;
+    let (display, mut sink) = sb4_render::create(window(&settings, &data, disc.join("files")))?;
+    let system = ["LC_ALL", "LC_MESSAGES", "LANG"].iter().find_map(|name| std::env::var(name).ok().filter(|v| !v.is_empty()));
+    let language = settings.console_language(&system.unwrap_or_default());
+    language::start(language, data.join("settings.ini"));
+    let paths = Paths { disc, nand: data.join("nand"), save_backups: None, language: Some(language), surround: Surround::Off };
+    sb4_hw::install(mem, GUEST_OS, paths, || {})?;
+    sound::start(settings.volume as f32 / 100.0, options.dump_audio.as_deref())?;
+    rate::set_full(settings.full_rate);
+    // The second player: a second gamepad, while one is connected.
+    sb4_input::configure(sb4_settings::InputSettings { co_star: sb4_settings::CoStar::Gamepad, ..Default::default() });
+    if options.press.is_some() {
+        script::take_over();
+    }
+    if let Some(pipe) = std::env::var_os("LO12_CTL") {
+        ctl::start(pipe.as_ref(), mem).map_err(|e| format!("LO12_CTL: {e}"))?;
+    }
+    let mut watch = std::env::var_os("LO12_CTL").map(|_| draws::Watch::default());
+    sb4_hw::set_frame_sink(Box::new(move |mut frame| {
+        if let Some(watch) = &mut watch {
+            watch.frame(&frame);
+        }
+        // When the console would show it, for the window to show each as long as the others.
+        frame.due = sb4_hw::next_field();
+        FRAMES.store(frame.picture, Ordering::Relaxed);
+        let draws = frame.commands.iter().filter(|c| matches!(c, sb4_hw::gx::Command::Draw(_))).count();
+        DRAWS.fetch_add(draws as u64, Ordering::Relaxed);
+        sink(frame);
+    }));
+    // The game waits for the window at its own wait for the screen, where its sound goes on.
+    sb4_hw::set_field_gate(sb4_render::frames_full);
+
+    std::thread::Builder::new().name("guest main".into()).stack_size(MAIN_THREAD_STACK).spawn(move || {
+        sb4_hw::run_main_thread(dol.entry);
+        eprintln!("END: the guest entry point returned");
+        sb4_render::exit(2);
+    })?;
+    std::thread::spawn(move || {
+        for second in 1.. {
+            std::thread::sleep(Duration::from_secs(1));
+            eprintln!("[{second:3} s] pictures {} draws {}", FRAMES.load(Ordering::Relaxed), DRAWS.load(Ordering::Relaxed));
+            if let Some(script) = &options.press {
+                script.second(second);
+            }
+            if options.seconds.is_some() {
+                sb4_render::shoot(data.join(format!("shots/{second:03}.png")));
+            }
+            if options.seconds == Some(second) {
+                sb4_hw::finish_saving();
+                eprintln!("END: time is up");
+                sb4_render::exit(0);
+            }
+        }
+    });
+    display.run()
+}
+
+/// The window the program opens with: until the player plays or leaves. From another launcher, or with `--play`, only
+/// the set-up, if the game needs it.
+fn launcher(options: &Options) -> Result<lo12_menu::Leave, String> {
+    let data = &options.data;
+    let check = lo12_menu::Settings::read(&data.join("settings.ini")).is_ok_and(|settings| settings.check_updates);
+    if let Some(installed) = places::updatable().filter(|_| check) {
+        lo12_menu::update::show(lo12_menu::update::News {
+            update: lo12_update::Update::look(installed, places::VERSION.unwrap_or_default()),
+            saves: data.join("nand"),
+            backups: data.join("backups"),
+        });
+    }
+    let launcher = lo12_menu::Launcher {
+        manifest: places::manifest(),
+        settings: data.join("settings.ini"),
+        data: data.clone(),
+        game: options.disc(),
+        code: lo12_code::library(&data.join("code")),
+        logs: data.join("logs"),
+        straight: options.play || std::env::var_os("RECOMPLAUNCHER").is_some(),
+    };
+    launcher.run()
+}
+
+/// The game's window, in front, as the player's settings say.
+fn window(settings: &lo12_menu::Settings, data: &std::path::Path, game_files: PathBuf) -> sb4_render::Options {
+    use sb4_settings::{Vsync, WindowMode};
+    sb4_render::Options {
+        title: "Mario & Sonic at the London 2012 Olympic Games".into(),
+        settings: sb4_render::Settings {
+            aspect: 16.0 / 9.0,
+            lines: Some(settings.lines),
+            msaa: settings.msaa as u8,
+            anisotropy: settings.anisotropy as u8,
+            vsync: if settings.vsync { Vsync::On } else { Vsync::Off },
+            interpolate: settings.smooth,
+            cache_dir: Some(data.join("cache")),
+            ..sb4_render::example_settings()
+        },
+        aspect_from_window: false,
+        display: sb4_settings::DisplaySettings {
+            window_mode: if settings.fullscreen { WindowMode::Borderless } else { WindowMode::Windowed },
+            width: 1280,
+            height: 720,
+            ..Default::default()
+        },
+        validation: false,
+        background: false,
+        overlay: Default::default(),
+        game_files,
+        vr: None,
+        settings_file: None,
+        hd_keys: None,
+        hd_pack_built: false,
+        texture_pack_files: None,
+        menu_host: None,
+        hdr_calibration: false,
+        early_start: None,
+    }
+}

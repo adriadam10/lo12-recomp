@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- A running track seen from above, and a medal. Our own drawing: nothing of the game's, nor the Olympic rings. -->
+  <rect width="512" height="512" rx="96" fill="#13224a"/>
+  <g transform="translate(0 23)">
+  <g fill="none" stroke-width="22">
+    <rect x="54" y="116" width="404" height="280" rx="140" stroke="#e4572e"/>
+    <rect x="86" y="148" width="340" height="216" rx="108" stroke="#f5f7ff"/>
+    <rect x="118" y="180" width="276" height="152" rx="76" stroke="#e4572e"/>
+  </g>
+  <path fill="#5cc8ff" d="M186 60h56l34 116h-44zM326 60h-56l-34 116h44z"/>
+  <circle cx="256" cy="262" r="92" fill="#f2b632"/>
+  <circle cx="256" cy="262" r="72" fill="none" stroke="#a8720f" stroke-width="8"/>
+  <path fill="#13224a" d="M252 214h16v76h20v20h-64v-20h20v-50l-20 10v-22z"/>
+  </g>
+</svg>

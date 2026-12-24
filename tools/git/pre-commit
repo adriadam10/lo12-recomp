@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Refuse anything of the game in a commit: dumps, keys, files under game/ or extracted/ and generated/, and files too
+# big to be source. .gitignore alone lets `git add -f` and unlisted files through, and a public history keeps them.
+# Run by git after `git config core.hooksPath tools/git`.
+set -euo pipefail
+
+max_bytes=$((5 * 1024 * 1024))
+dumps='\.(3ds|cci|cxi|cia|zcci|cro|crs|nds|dol|rel|iso|rvz|wbfs|ciso|gcm|wad|nsp|xci|nca|nso|nro|nsz|xcz|z64|keys)$'
+names='(^|/)(boot9\.bin|aes_keys\.txt|seeddb\.bin)$'
+folders='^(game|extracted|generated)(/|$)'
+
+bad=()
+while IFS= read -r -d '' path; do
+    # A submodule entry is a commit, not a file
+    [[ $(git ls-files -s -- "$path") == 160000* ]] && continue
+    lower=${path,,}
+    if [[ $lower =~ $dumps || $lower =~ $names || $lower =~ $folders ]]; then
+        bad+=("$path (game file)")
+    elif (($(git cat-file -s ":$path") > max_bytes)); then
+        bad+=("$path (over $((max_bytes / 1024 / 1024)) MB)")
+    fi
+done < <(git diff --cached --name-only --diff-filter=AMR -z)
+
+if ((${#bad[@]})); then
+    printf 'pre-commit: nothing of the game goes into git:\n' >&2
+    printf '  %s\n' "${bad[@]}" >&2
+    exit 1
+fi

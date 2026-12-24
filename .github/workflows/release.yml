@@ -1,0 +1,81 @@
+name: Release
+
+# A tag vX.Y.Z builds the packages for Linux and Windows and leaves them in a draft release, with its section of
+# CHANGELOG.md as notes. A person publishes it, once both are tried from there with a whole set-up. By hand
+# (workflow_dispatch), it only builds them, to try.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The packages' version, to try an update from one to another
+        default: 0.0.0
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}-${{ inputs.version }}
+
+jobs:
+  package:
+    name: ${{ matrix.system }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: linux
+            image: ubuntu:22.04
+          - system: windows
+            image: ubuntu:24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: actions/cache@v6
+        with:
+          path: |
+            build-release/${{ matrix.system }}/sdl-*
+            build-release/${{ matrix.system }}/cargo/registry/cache
+          key: package-${{ matrix.system }}-${{ hashFiles('packaging/build.sh', 'Cargo.lock') }}
+          restore-keys: package-${{ matrix.system }}-
+      - name: The package
+        run: docker run --rm -v "$PWD:/src" -w /src "$IMAGE" packaging/build.sh "$VERSION" "$SYSTEM"
+        env:
+          IMAGE: ${{ matrix.image }}
+          SYSTEM: ${{ matrix.system }}
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.system }}
+          path: build-release/dist/*
+          compression-level: 0
+          retention-days: 7
+
+  draft:
+    if: github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Notes from the changelog
+        run: |
+          awk -v v="## ${GITHUB_REF_NAME#v}" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no section for $GITHUB_REF_NAME"; exit 1; }
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - run: ls -l dist && [ "$(find dist -type f | wc -l)" = 2 ]
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*
+      - run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md dist/*
+        env:
+          GH_TOKEN: ${{ github.token }}

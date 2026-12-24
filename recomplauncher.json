@@ -1,0 +1,145 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Mario & Sonic at the London 2012 Olympic Games Recompiled",
+  "repo": "adriadam10/lo12-recomp",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your copy of the European release, SIIP8P (.wbfs, .iso, .rvz, .wia or .ciso)",
+      "formats": [{ "type": "file", "extensions": ["wbfs", "iso", "rvz", "wia", "ciso"] }],
+      "check": { "ids": ["SIIP8P"] }
+    }
+  ],
+  "start": {
+    "program": ["lo12-game", "lo12-game.exe"],
+    "args": ["--data", "{data}"]
+  },
+  "prepare": {
+    "program": ["lo12-game", "lo12-game.exe"],
+    "args": ["--data", "{data}", "--prepare", "{input:game}"],
+    "label": "Get the game ready from your copy",
+    "done": ["{data}/game/sys/main.dol"],
+    "keeps_copy": true
+  },
+  "config": [
+    { "id": "main", "format": "ini", "file": [{ "path": "{data}/settings.ini" }] }
+  ],
+  "saves": ["{data}/nand"],
+  "folders": {
+    "game": [{ "path": "{data}/game" }],
+    "logs": [{ "path": "{data}/logs" }]
+  },
+  "settings": [
+    {
+      "id": "language",
+      "label": "Language",
+      "help": "The game's texts and voices, from its next start.",
+      "choices": [
+        { "label": "System's", "set": { "language": "0" } },
+        { "label": "English", "set": { "language": "1" } },
+        { "label": "Deutsch", "set": { "language": "2" } },
+        { "label": "Français", "set": { "language": "3" } },
+        { "label": "Español", "set": { "language": "4" } },
+        { "label": "Italiano", "set": { "language": "5" } },
+        { "label": "Nederlands", "set": { "language": "6" } },
+        { "label": "Japanese", "set": { "language": "7" } }
+      ],
+      "defaults": { "language": "0" }
+    },
+    {
+      "id": "fullscreen",
+      "label": "Full screen",
+      "help": "From the game's next start.",
+      "group": "Picture",
+      "choices": [
+        { "label": "Off", "set": { "fullscreen": "0" } },
+        { "label": "On", "set": { "fullscreen": "1" } }
+      ],
+      "defaults": { "fullscreen": "0" }
+    },
+    {
+      "id": "lines",
+      "label": "Resolution",
+      "help": "The height the game is drawn at. 480 is the Wii's.",
+      "group": "Picture",
+      "choices": [
+        { "label": "480 (Wii)", "set": { "lines": "480" } },
+        { "label": "720", "set": { "lines": "720" } },
+        { "label": "1080", "set": { "lines": "1080" } },
+        { "label": "1440", "set": { "lines": "1440" } },
+        { "label": "2160", "set": { "lines": "2160" } }
+      ],
+      "defaults": { "lines": "480" }
+    },
+    {
+      "id": "msaa",
+      "label": "Smooth edges",
+      "help": "Anti-aliasing: samples taken for each pixel. From the game's next start.",
+      "group": "Picture",
+      "choices": [
+        { "label": "Off", "set": { "msaa": "1" } },
+        { "label": "2x", "set": { "msaa": "2" } },
+        { "label": "4x", "set": { "msaa": "4" } },
+        { "label": "8x", "set": { "msaa": "8" } }
+      ],
+      "defaults": { "msaa": "1" }
+    },
+    {
+      "id": "anisotropy",
+      "label": "Sharp textures at an angle",
+      "help": "Anisotropic filtering: the ground and the walls seen from the side.",
+      "group": "Picture",
+      "choices": [
+        { "label": "Off", "set": { "anisotropy": "1" } },
+        { "label": "2x", "set": { "anisotropy": "2" } },
+        { "label": "4x", "set": { "anisotropy": "4" } },
+        { "label": "8x", "set": { "anisotropy": "8" } },
+        { "label": "16x", "set": { "anisotropy": "16" } }
+      ],
+      "defaults": { "anisotropy": "1" }
+    },
+    {
+      "id": "vsync",
+      "label": "Vertical sync",
+      "group": "Picture",
+      "choices": [
+        { "label": "Off", "set": { "vsync": "0" } },
+        { "label": "On", "set": { "vsync": "1" } }
+      ],
+      "defaults": { "vsync": "1" }
+    },
+    {
+      "id": "full_rate",
+      "label": "Events at 60 frames a second",
+      "help": "Many events run at 30 on the console. The game's speed does not change.",
+      "group": "Picture",
+      "choices": [
+        { "label": "Off", "set": { "full_rate": "0" } },
+        { "label": "On", "set": { "full_rate": "1" } }
+      ],
+      "defaults": { "full_rate": "1" }
+    },
+    {
+      "id": "smooth",
+      "label": "More frames a second",
+      "help": "Draws pictures between the game's own. The game's speed does not change.",
+      "group": "Picture",
+      "choices": [
+        { "label": "Off", "set": { "smooth": "0" } },
+        { "label": "On", "set": { "smooth": "1" } }
+      ],
+      "defaults": { "smooth": "0" }
+    },
+    {
+      "id": "volume",
+      "label": "Volume",
+      "group": "Sound",
+      "slider": { "key": "volume", "min": 0, "max": 100, "step": 10, "format": "%.0f" },
+      "defaults": { "volume": "100" }
+    }
+  ],
+  "system": {
+    "linux": { "glibc": "2.35", "graphics": { "vulkan": "1.3" } }
+  }
+}

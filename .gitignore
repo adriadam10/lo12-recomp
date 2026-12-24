@@ -1,0 +1,62 @@
+# Nothing of the game, or generated from it, is ever committed
+/game
+/extracted/
+/generated/
+*.3ds
+*.cci
+*.cxi
+*.cia
+*.zcci
+*.cro
+*.crs
+*.nds
+*.dol
+*.rel
+*.iso
+*.rvz
+*.wbfs
+*.ciso
+*.gcm
+*.wad
+*.nsp
+*.xci
+*.nca
+*.nso
+*.nro
+*.z64
+*.7z
+
+# Console keys and system files
+*.keys
+boot9.bin
+aes_keys.txt
+seeddb.bin
+
+# Build output
+/build/
+/build-*/
+/out/
+/dist/
+/build-release/
+target/
+*.o
+*.a
+*.so
+*.dll
+*.exe
+
+# Local
+/scratchpad/
+/data/
+/save/
+/shots/
+.env
+.venv/
+__pycache__/
+.ruff_cache/
+.cache/
+compile_commands.json
+*.log
+
+# Written by `lo12 build`
+/game-build/code/

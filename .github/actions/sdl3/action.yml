@@ -1,0 +1,27 @@
+name: SDL 3
+description: Builds SDL 3 from its release and installs it. Ubuntu 24.04 has no package of it; the build is kept between runs.
+inputs:
+  version:
+    description: SDL's release
+    default: 3.4.22
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v6
+      id: sdl
+      with:
+        path: ~/sdl3
+        key: sdl3-${{ inputs.version }}-${{ runner.os }}
+    - if: steps.sdl.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        curl -fsSL "https://github.com/libsdl-org/SDL/releases/download/release-${{ inputs.version }}/SDL3-${{ inputs.version }}.tar.gz" | tar xz
+        cmake -S "SDL3-${{ inputs.version }}" -B sdl-build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$HOME/sdl3" \
+          -DCMAKE_INSTALL_LIBDIR=lib -DSDL_UNIX_CONSOLE_BUILD=ON -DSDL_TESTS=OFF -DSDL_TEST_LIBRARY=OFF -DSDL_STATIC=OFF
+        cmake --build sdl-build -j "$(nproc)"
+        cmake --install sdl-build
+    - shell: bash
+      run: |
+        echo "CMAKE_PREFIX_PATH=$HOME/sdl3" >> "$GITHUB_ENV"
+        echo "LIBRARY_PATH=$HOME/sdl3/lib" >> "$GITHUB_ENV"
+        echo "LD_LIBRARY_PATH=$HOME/sdl3/lib" >> "$GITHUB_ENV"

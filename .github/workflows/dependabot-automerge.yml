@@ -1,0 +1,57 @@
+name: Dependabot Auto-Merge
+
+on:
+  pull_request:
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  actions: write
+
+jobs:
+  dependabot:
+    runs-on: ubuntu-latest
+    if: github.actor == 'dependabot[bot]'
+
+    steps:
+      - name: Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+        with:
+          github-token: "${{ secrets.GITHUB_TOKEN }}"
+
+      # Only the grouped ones, the minor versions and patches (dependabot.yml): CI does not compile what the base has for
+      # macOS and Android, so a larger step can pass here and break it.
+      - name: Wait for tests to pass
+        if: steps.metadata.outputs.dependency-group != ''
+        uses: lewagon/wait-on-check-action@v1.9.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          running-workflow-name: dependabot
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          wait-interval: 10
+          check-regexp: '^(checks|test|program|windows)$'
+
+      - name: Approve PR
+        if: steps.metadata.outputs.dependency-group != ''
+        run: gh pr review --approve "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Merge Dependabot PRs after checks pass
+        if: steps.metadata.outputs.dependency-group != ''
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if gh pr merge --squash --delete-branch "$PR_URL"; then
+              exit 0
+            fi
+            echo "Merge attempt $attempt failed (base branch likely moved), retrying in 10s..."
+            sleep 10
+          done
+          exit 1
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+

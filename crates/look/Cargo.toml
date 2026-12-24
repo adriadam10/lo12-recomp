@@ -20,7 +20,7 @@ sb4-presence = { path = "../presence" }
 # Plain egui: the launcher paints it through eframe and wgpu, the game through its own Vulkan
 # renderer (`sb4-render`'s painter).
 egui = { version = "0.29", default-features = false, features = ["bytemuck", "default_fonts"] }
-png = "0.17"
+png = "0.18"
 serde = { version = "1", features = ["derive"] }
 xxhash-rust = { version = "0.8", features = ["xxh3"] }
 toml = "1"

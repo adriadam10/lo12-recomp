@@ -513,10 +513,12 @@ pub fn read_png(bytes: &[u8]) -> Result<Picture, String> {
     read_png_within(bytes, &Limits::ANY)
 }
 
+const TOO_LARGE: &str = "too large for this machine's memory";
+
 /// A PNG of any kind within `limits`, as one level of RGBA8. Its size is looked at before any
 /// texel is decoded, and the texels are decoded into the buffer they stay in.
 pub fn read_png_within(bytes: &[u8], limits: &Limits) -> Result<Picture, String> {
-    let mut decoder = png::Decoder::new(bytes);
+    let mut decoder = png::Decoder::new(std::io::Cursor::new(bytes));
     // Palettes, grey levels under eight bits and sixteen-bit samples all come out as eight
     // bits a channel.
     decoder.set_transformations(png::Transformations::normalize_to_color8());
@@ -542,13 +544,13 @@ pub fn read_png_within(bytes: &[u8], limits: &Limits) -> Result<Picture, String>
     };
     let rgba = if samples == 4 {
         // Already what is wanted: straight into its own buffer.
-        let mut rgba = vec![0u8; reader.output_buffer_size()];
+        let mut rgba = vec![0u8; reader.output_buffer_size().ok_or(TOO_LARGE)?];
         let frame = reader.next_frame(&mut rgba).map_err(|e| e.to_string())?;
         rgba.truncate(frame.buffer_size());
         rgba
     } else if reader.info().interlaced {
         // The rows of an interlaced picture come out of order: the whole of it, then widened.
-        let mut packed = vec![0u8; reader.output_buffer_size()];
+        let mut packed = vec![0u8; reader.output_buffer_size().ok_or(TOO_LARGE)?];
         let frame = reader.next_frame(&mut packed).map_err(|e| e.to_string())?;
         let mut rgba = Vec::with_capacity(texels * 4);
         packed[..frame.buffer_size()].chunks_exact(samples).for_each(|texel| expand(texel, &mut rgba));

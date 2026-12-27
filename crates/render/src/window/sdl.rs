@@ -424,7 +424,8 @@ fn set_icon(window: SdlWindow) {
     let mut decoder = png::Decoder::new(std::io::BufReader::new(file));
     decoder.set_transformations(png::Transformations::normalize_to_color8() | png::Transformations::ALPHA);
     let Ok(mut reader) = decoder.read_info() else { return };
-    let mut pixels = vec![0u8; reader.output_buffer_size()];
+    let Some(size) = reader.output_buffer_size() else { return };
+    let mut pixels = vec![0u8; size];
     let Ok(info) = reader.next_frame(&mut pixels) else { return };
     if info.color_type != png::ColorType::Rgba || info.bit_depth != png::BitDepth::Eight {
         return;

@@ -58,28 +58,6 @@ const rmenu::Phrase kWords[] = {
     {"Compiling the game's code", "Compilando el código del juego", "Compilation du code du jeu", "Der Code des Spiels wird kompiliert",
      "Compilazione del codice del gioco"},
     {"Ready", "Listo", "Prêt", "Fertig", "Pronto"},
-    // a newer version
-    {"Update to {}", "Actualizar a la {}", "Mettre à jour vers {}", "Auf {} aktualisieren", "Aggiorna alla {}"},
-    {"Downloading {}", "Descargando la {}", "Téléchargement de {}", "{} wird heruntergeladen", "Download della {}"},
-    {"Install {}", "Instalar la {}", "Installer {}", "{} installieren", "Installa la {}"},
-    {"The program restarts, and may take some minutes to get the game ready again. Your saves stay as they are.",
-     "El programa se reinicia, y puede tardar unos minutos en volver a preparar el juego. Tus partidas se quedan como están.",
-     "Le programme redémarre et peut prendre quelques minutes pour préparer à nouveau le jeu. Vos sauvegardes restent telles quelles.",
-     "Das Programm startet neu und braucht eventuell einige Minuten, um das Spiel wieder vorzubereiten. Deine Spielstände bleiben, wie sie sind.",
-     "Il programma si riavvia e può impiegare alcuni minuti per preparare di nuovo il gioco. I tuoi salvataggi restano come sono."},
-    {"{} is out: get it from GitHub", "Ha salido la {}: descárgala de GitHub", "{} est sortie : à télécharger sur GitHub",
-     "{} ist da: auf GitHub herunterladen", "È uscita la {}: scaricala da GitHub"},
-    {"This folder cannot be written to, so it cannot update itself.", "En esta carpeta no se puede escribir, así que no puede actualizarse solo.",
-     "Ce dossier n'est pas accessible en écriture : pas de mise à jour automatique.",
-     "In diesen Ordner kann nicht geschrieben werden, daher ist kein automatisches Update möglich.",
-     "In questa cartella non si può scrivere, quindi non può aggiornarsi da solo."},
-    {"It did not work: {}", "No ha funcionado: {}", "Échec : {}", "Es hat nicht geklappt: {}", "Non ha funzionato: {}"},
-    {"Check for new versions", "Buscar versiones nuevas", "Rechercher les nouvelles versions", "Nach neuen Versionen suchen", "Cerca nuove versioni"},
-    {"At each start, it asks GitHub for the latest version. Nothing else is sent.",
-     "En cada inicio pregunta a GitHub por la última versión. No envía nada más.",
-     "À chaque démarrage, il demande à GitHub la dernière version. Rien d'autre n'est envoyé.",
-     "Bei jedem Start wird GitHub nach der neuesten Version gefragt. Sonst wird nichts gesendet.",
-     "A ogni avvio chiede a GitHub l'ultima versione. Non invia altro."},
 };
 }  // namespace
 

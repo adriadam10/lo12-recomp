@@ -1,5 +1,6 @@
 //! Where the program keeps the player's things, and where its messages go.
 
+use recomp_update::{Installed, Source};
 use std::fs::File;
 use std::path::{Path, PathBuf};
 
@@ -8,11 +9,18 @@ pub const VERSION: Option<&str> = option_env!("LO12_VERSION");
 
 /// What an update of the program would replace: nothing if it is not a release's package, or if RecompLauncher, which
 /// brings the updates itself, opened it.
-pub fn updatable() -> Option<lo12_update::Installed> {
+pub fn updatable() -> Option<Installed> {
     if VERSION.is_none() || std::env::var_os("RECOMPLAUNCHER").is_some() {
         return None;
     }
-    lo12_update::Installed::here(&package()?)
+    let folder = package()?;
+    if cfg!(windows) { Some(Installed::Folder(folder)) } else { Installed::running_appimage(&folder, "lo12-recomp") }
+}
+
+/// Where the program's releases are.
+pub fn releases() -> Source {
+    let package = if cfg!(windows) { "-windows-x86_64.zip" } else { "-linux-x86_64.AppImage" };
+    Source { repo: "adriadam10/lo12-recomp".into(), package: package.into(), cache: None }
 }
 
 /// The folder the program is in, if it came in a package: those have `recomplauncher.json` beside it.

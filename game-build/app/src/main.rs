@@ -185,7 +185,7 @@ fn launcher(options: &Options) -> Result<lo12_menu::Leave, String> {
     let check = lo12_menu::Settings::read(&data.join("settings.ini")).is_ok_and(|settings| settings.check_updates);
     if let Some(installed) = places::updatable().filter(|_| check) {
         lo12_menu::update::show(lo12_menu::update::News {
-            update: lo12_update::Update::look(installed, places::VERSION.unwrap_or_default()),
+            update: recomp_update::Update::look(places::releases(), installed, places::VERSION.unwrap_or_default()),
             saves: data.join("nand"),
             backups: data.join("backups"),
         });

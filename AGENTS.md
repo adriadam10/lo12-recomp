@@ -20,7 +20,8 @@ A static recompilation of *Mario & Sonic at the London 2012 Olympic Games* (Wii)
 - **A port of our own on an existing base.** The recompiler and the runtime come from an existing project; our work is
   what belongs to this game.
 - **No internet.** The game connects to nothing outside; at most, the local play the original has. The one exception is
-  the program's own update: it reads this repository's latest release and nothing else, and a setting turns it off. (Getting the
+  the program's own update ([recomp-update](https://github.com/adriadam10/recomp-update)): it reads this repository's latest
+  release and nothing else, and a setting turns it off. (Getting the
   game ready may download the Rust compiler, from Rust's site, if the player has none: that is before there is a game.)
 - **Updates only if the player accepts them.** From the first release on; under RecompLauncher the program does not
   check, the launcher does.

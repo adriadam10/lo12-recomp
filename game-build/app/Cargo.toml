@@ -16,5 +16,5 @@ sb4-settings = { path = "../../crates/settings" }
 sb4-input = { path = "../../crates/input" }
 sb4-disc = { path = "../../crates/disc" }
 lo12-menu = { path = "../../crates/menu" }
-lo12-update = { path = "../../crates/update" }
+recomp-update = { git = "https://github.com/adriadam10/recomp-update", tag = "v0.1.0" }
 sb4-audio = { path = "../../crates/audio" }

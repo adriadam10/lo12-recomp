@@ -1,8 +1,8 @@
-//! What the launcher's screens (cpp/update.cpp) ask of the program's own update (`lo12_update`).
+//! What the launcher's screens (cpp/update.cpp) ask of the program's own update (`recomp_update`).
 
-use lo12_update::{State, Update};
+use recomp_update::{State, Update};
 use std::ffi::{c_char, c_int};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 /// What an update needs to be put in place.
@@ -30,8 +30,8 @@ fn put(text: &str, out: *mut c_char, size: usize) {
     }
 }
 
-/// The step the update is at (cpp/update.cpp), the newer version, why it failed, how much is downloaded and whether it
-/// can be put in place.
+/// The step the update is at (`rmenu::UpdateState::Step`), the newer version, why it failed, how much is downloaded and
+/// whether it can be put in place.
 #[unsafe(no_mangle)]
 extern "C" fn lo12_update_state(version: *mut c_char, error: *mut c_char, size: usize, done: &mut f32, writable: &mut bool) -> c_int {
     let Some((News { update, .. }, (newer, can))) = NEWS.get().and_then(|news| Some((news, news.update.version()?))) else { return 0 };
@@ -59,16 +59,49 @@ extern "C" fn lo12_update_download() {
     }
 }
 
-/// Puts it in place and starts it; it returns only if that failed.
+/// Puts it in place, after a copy of the saves, and starts it; it returns only if that failed.
 #[unsafe(no_mangle)]
 extern "C" fn lo12_update_install() {
     let Some(news) = NEWS.get() else { return };
-    let started = std::env::current_exe()
-        .map_err(Into::into)
-        .and_then(|program| news.update.install(&program, &news.saves, &news.backups))
-        .and_then(|program| Ok(std::process::Command::new(program).args(std::env::args_os().skip(1)).spawn()?));
-    match started {
+    match install(news) {
         Ok(_) => std::process::exit(0),
         Err(e) => news.update.failed(e.to_string()),
+    }
+}
+
+fn install(News { update, saves, backups }: &News) -> recomp_update::Result<std::process::Child> {
+    let program = update.program()?;
+    let version = update.version().ok_or("there is no update")?.0;
+    if saves.exists() {
+        copy(saves, &backups.join(format!("before-{version}")))?;
+    }
+    update.install(None)?;
+    Ok(std::process::Command::new(program).args(std::env::args_os().skip(1)).spawn()?)
+}
+
+fn copy(from: &Path, to: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let to = to.join(entry.file_name());
+        if entry.path().is_dir() {
+            copy(&entry.path(), &to)?;
+        } else {
+            std::fs::copy(entry.path(), &to)?;
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_saves_are_copied_with_their_folders() {
+        let root = std::env::temp_dir().join(format!("lo12-saves-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("nand/title")).unwrap();
+        std::fs::write(root.join("nand/title/save"), "mine").unwrap();
+        super::copy(&root.join("nand"), &root.join("backups/before-1")).unwrap();
+        assert_eq!(std::fs::read_to_string(root.join("backups/before-1/title/save")).unwrap(), "mine");
+        std::fs::remove_dir_all(root).unwrap();
     }
 }

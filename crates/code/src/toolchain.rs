@@ -39,7 +39,7 @@ pub fn get(folder: &Path, progress: &dyn Fn(f32)) -> Result<Toolchain> {
             let name = format!("{name}-{VERSION}-{TARGET}.tar.xz");
             let file = folder.join(&name);
             if !file.exists() {
-                lo12_fetch::fetch(&format!("{SITE}/{name}"), sha256, &file, &|have| progress((before + have) as f32 / total as f32))?;
+                recomp_update::net::download(&format!("{SITE}/{name}"), sha256, &file, &|have| progress((before + have) as f32 / total as f32))?;
             }
             before += len;
             unpack(&file, &partial)?;

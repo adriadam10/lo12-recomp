@@ -26,14 +26,9 @@ updates:
       cargo-minor-patch:
         patterns: ["*"]
         update-types: [minor, patch]
-    # FaceShip's own steps: its interface, and what only its macOS build uses, which CI does not compile
+    # recomp-wii is raised by hand: a new version can make every player compile the game again
     ignore:
-      - dependency-name: egui
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
-      - dependency-name: cpal
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
-      - dependency-name: "objc2*"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "wii-*"
 
   - package-ecosystem: gitsubmodule
     directory: /

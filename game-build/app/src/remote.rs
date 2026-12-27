@@ -1,16 +1,16 @@
-//! The players' Wii Remotes: the first on channel 0, played with the keyboard, mouse or a gamepad (`sb4-input`), and a
+//! The players' Wii Remotes: the first on channel 0, played with the keyboard, mouse or a gamepad (`wii-input`), and a
 //! second one on channel 1 while a second gamepad is connected.
 //!
 //! The game reads its controllers each frame with `WPADProbe` and `KPADReadEx`. Here both answer for the virtual
-//! remotes, with the records `sb4_input::kpad` makes from the players' input; the other channels have none, and the
+//! remotes, with the records `wii_input::kpad` makes from the players' input; the other channels have none, and the
 //! Bluetooth stack underneath stays idle. Their speakers: speaker.rs.
 //!
 //! Adapted from FaceShip's `game/app/src/remote.rs` (GPL-3.0, commit 3aef365), without what is Super Mario Galaxy 2's own.
 
 use crate::code::original;
 use crate::speaker;
-use sb4_input::kpad::{self, Repeat, STATUS_SIZE, Synth};
-use sb4_runtime::{Cpu, GuestFn};
+use wii_input::kpad::{self, Repeat, STATUS_SIZE, Synth};
+use wii_runtime::{Cpu, GuestFn};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
@@ -73,11 +73,11 @@ extern "C" fn hle_wpad_probe(c: &mut Cpu) {
 }
 
 /// The remote of the player on `chan` as it is held now.
-fn sample(chan: u32) -> Option<sb4_input::Remote> {
+fn sample(chan: u32) -> Option<wii_input::Remote> {
     match chan {
-        0 => Some(sb4_input::sample()),
+        0 => Some(wii_input::sample()),
         1 => {
-            let remote = sb4_input::sample_second();
+            let remote = wii_input::sample_second();
             if SECOND.swap(remote.is_some(), Ordering::AcqRel) != remote.is_some() {
                 eprintln!("[input] second player's Wii Remote {}", if remote.is_some() { "connected" } else { "gone" });
             }
@@ -136,7 +136,7 @@ extern "C" fn hle_wpad_get_info_async(c: &mut Cpu) {
         return;
     }
     if info != 0 {
-        let (battery, low) = sb4_input::real_battery(chan as usize).unwrap_or((4, false));
+        let (battery, low) = wii_input::real_battery(chan as usize).unwrap_or((4, false));
         let (battery, low) = (battery.min(4), (low || battery == 0) as u32);
         for (offset, value) in [(0x00, 1), (0x04, speaker::enabled(chan) as u32), (0x08, 0), (0x0C, low), (0x10, 0)] {
             c.mem.w32(info + offset, value);
@@ -153,8 +153,8 @@ extern "C" fn hle_wpad_get_info_async(c: &mut Cpu) {
 extern "C" fn hle_wpad_control_motor(c: &mut Cpu) {
     let on = c.r[4] == 1;
     match c.r[3] {
-        0 => sb4_input::rumble(on),
-        1 if connected(1) => sb4_input::rumble_second(on),
+        0 => wii_input::rumble(on),
+        1 if connected(1) => wii_input::rumble_second(on),
         _ => original(0x8034_24f0, c),
     }
 }

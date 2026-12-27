@@ -4,9 +4,8 @@
 
 | Project | Licence | Commit | What is taken |
 |---|---|---|---|
-| [FaceShip](https://github.com/tangerineturtle1/Faceship) | GPL-3.0 | `3aef365` (21/12/2026) | The base: `crates/` (disc, dol, ppc, recomp, runtime, hw, gx, audio, hd, sdl, perf, render, look, formats, input, settings, xr, j3d, presence, assets), the game workspace's cargo configuration, and the hooks for threads and the Wii Remote (`game/app/src/hooks.rs`, `remote.rs`); the idea of the orders to a running game (`ctl.rs`) |
-| [wiikit](https://github.com/vs-sr-dev/wiikit) | MIT | `a60fb59` (12/11/2026) | Ported to Rust: RSO modules (`crates/recomp/src/module.rs`, `crates/runtime/src/module.rs`) and the AX sound program (`crates/audio/src/ax.rs`) |
-| [Dolphin](https://github.com/dolphin-emu/dolphin) | GPL-2.0-or-later | free DSP ROM v0.4 | `crates/audio/src/ax_coefficients.bin`, the resampler's filter table |
+| [recomp-wii](https://github.com/adriadam10/recomp-wii) | GPL-3.0 | `v0.1.0` | The recompiler and what replaces the console, as a dependency. It comes from FaceShip, with code of wiikit and Dolphin: its `docs/research.md` |
+| [FaceShip](https://github.com/tangerineturtle1/Faceship) | GPL-3.0 | `3aef365` (21/12/2026) | The base, by way of recomp-wii, and here the hooks for threads and the Wii Remote (`game/app/src/hooks.rs`, `remote.rs`); the idea of the orders to a running game (`ctl.rs`) |
 | [recomp-menu](https://github.com/adriadam10/recomp-menu) | MIT | submodule | The launcher's screens (`third_party/recomp-menu`), with Dear ImGui and Nunito: their notices go in the package |
 
 ## Looked at, not used

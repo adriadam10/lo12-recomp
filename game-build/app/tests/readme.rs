@@ -1,7 +1,7 @@
 //! Every key and button that does something is in the README's table of controls. What the base brings bound and nobody
 //! wrote down reached the players once: the left stick's click ran the game at four times its speed (#2).
 
-use sb4_settings::{Action, InputSettings};
+use wii_settings::{Action, InputSettings};
 
 /// The table's row for an action, by how it begins.
 fn row(action: Action) -> &'static str {

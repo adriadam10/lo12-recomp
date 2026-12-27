@@ -2,6 +2,15 @@
 
 For players: what changed in each release.
 
+## Unreleased
+
+The game's code is prepared again once, as in every update that changes how it is made.
+
+### Changes
+
+- A page for the mods, to turn each one on or off and to order them.
+- On Linux, the game's window has the program's icon and joins it in the taskbar.
+
 ## 1.1.0
 
 **Your copy can now be from any region.** The game's code is prepared again once, as in every update that changes how it is made.

@@ -6,11 +6,11 @@
 //! screen itself has what OK and leaving do. (The keyboard's queue of letters, KPR, is no way in: a key fills and
 //! empties it at once, and nothing looks at it between keys.)
 //!
-//! `sb4_input::typing` has what was typed, and keeps the keys from being buttons meanwhile.
+//! `wii_input::typing` has what was typed, and keeps the keys from being buttons meanwhile.
 
 use crate::code::original;
-use sb4_input::typing::{self, Typed};
-use sb4_runtime::{Cpu, GuestFn};
+use wii_input::typing::{self, Typed};
+use wii_runtime::{Cpu, GuestFn};
 use std::sync::atomic::{AtomicU32, Ordering};
 
 /// The place of the hook in the version of the game that is played.

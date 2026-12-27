@@ -7,8 +7,8 @@
 //! A second can count from something the game does (see [`reached`]), once: `TITLE+5:AB` is five seconds after the module
 //! TITLE was first loaded, `name+2:=Ann` two after the name's keyboard first opened. Loading takes what it takes.
 
-use sb4_input::{button, typing};
-use sb4_settings::Key;
+use wii_input::{button, typing};
+use wii_settings::Key;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
@@ -32,8 +32,8 @@ pub fn has_reached(what: &str) -> bool {
 
 /// From now on the game is played by steps alone, with the remote at the middle of the picture to begin with.
 pub fn take_over() {
-    sb4_input::scripted_only();
-    sb4_input::point(Some([0.0, 0.0]));
+    wii_input::scripted_only();
+    wii_input::point(Some([0.0, 0.0]));
 }
 
 #[derive(Debug, PartialEq)]
@@ -73,21 +73,21 @@ impl Step {
     /// Does it; buttons are held for `held` meanwhile.
     pub fn play(&self, held: Duration) {
         match self {
-            Step::Point(place) => sb4_input::point(Some(*place)),
-            Step::Lean(stick) => sb4_input::stick(*stick),
+            Step::Point(place) => wii_input::point(Some(*place)),
+            Step::Lean(stick) => wii_input::stick(*stick),
             Step::Text(text) => typing::text(text),
             Step::Key(key) => _ = typing::key(*key, true, false),
             Step::Shake => {
                 let start = Instant::now();
                 while start.elapsed() < held {
-                    sb4_input::tap_shake();
+                    wii_input::tap_shake();
                     std::thread::sleep(Duration::from_millis(20));
                 }
             }
             Step::Press(buttons) => {
-                sb4_input::hold(*buttons);
+                wii_input::hold(*buttons);
                 std::thread::sleep(held);
-                sb4_input::hold(0);
+                wii_input::hold(0);
             }
         }
     }

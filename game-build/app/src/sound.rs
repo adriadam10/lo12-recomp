@@ -1,7 +1,7 @@
 //! The game's sound on the system's output and, with `--dump-audio FILE`, in a WAV file as the game made it.
 
-use sb4_audio::output::{Output, Settings, fold_rear};
-use sb4_audio::wav::WavFile;
+use wii_audio::output::{Output, Settings, fold_rear};
+use wii_audio::wav::WavFile;
 use std::path::Path;
 use std::sync::OnceLock;
 
@@ -44,7 +44,7 @@ pub fn start(volume: f32, file: Option<&Path>) -> std::io::Result<()> {
         Err(e) => eprintln!("[sound] none: {e}"),
     }
     let mut wav = file.map(WavFile::create).transpose()?;
-    sb4_hw::set_audio_sink(Box::new(move |samples, rear, rate| {
+    wii_hw::set_audio_sink(Box::new(move |samples, rear, rate| {
         if let Some(output) = OUTPUT.get() {
             match rear.is_empty() {
                 true => output.push(samples, rate),

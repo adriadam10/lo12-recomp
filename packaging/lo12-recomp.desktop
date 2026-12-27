@@ -5,3 +5,4 @@ Exec=lo12-game
 Icon=lo12-recomp
 Categories=Game;
 Terminal=false
+StartupWMClass=lo12-recomp

@@ -1,8 +1,8 @@
 //! The library with the game's code (`crates/code`): opens it and puts the two halves together.
 
 use lo12_code::versions::Version;
-use sb4_runtime::shared::{Open, shared};
-use sb4_runtime::{Cpu, Entry, GuestFn, install_functions, install_modules};
+use wii_library::Code;
+use wii_runtime::{Cpu, Entry, GuestFn, install_functions, install_modules};
 use std::path::Path;
 use std::sync::OnceLock;
 
@@ -18,22 +18,8 @@ pub fn load(folder: &Path, version: &Version) -> Result<(), String> {
     if !file.exists() {
         return Err(format!("{} is not there: the game has to be prepared for this version of the program", file.display()));
     }
-    // (Windows looks for a relative path in other folders.)
-    let file = file.canonicalize().map_err(|e| format!("{}: {e}", file.display()))?;
-    // SAFETY: the library is the one this version of the program makes (its name says so), whose entry is an `Open`;
-    // it is never unloaded, and its tables are as long as it says.
-    let (functions, originals, hooks, modules) = unsafe {
-        let library = libloading::Library::new(&file).map_err(|e| format!("{}: {e}", file.display()))?;
-        let open: Open = *library.get(b"lo12_code\0").map_err(|e| format!("{}: {e}", file.display()))?;
-        std::mem::forget(library);
-        let code = open(shared());
-        (
-            std::slice::from_raw_parts(code.functions, code.functions_len),
-            std::slice::from_raw_parts(code.originals, code.originals_len),
-            std::slice::from_raw_parts(code.hooks, code.hooks_len),
-            std::slice::from_raw_parts(code.modules, code.modules_len),
-        )
-    };
+    // SAFETY: the library is the one this version of the program makes: its name says so.
+    let Code { functions, originals, hooks, modules } = unsafe { wii_library::open(&file) }.map_err(|e| e.to_string())?;
     if !originals.iter().any(|entry| entry.address == version.name_screen) {
         return Err(format!("{} is not the code of this copy, {} ({}): the game has to be prepared again", file.display(), version.id, version.region));
     }

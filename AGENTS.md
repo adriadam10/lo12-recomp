@@ -26,9 +26,9 @@ A static recompilation of *Mario & Sonic at the London 2012 Olympic Games* (Wii)
 - **Updates only if the player accepts them.** From the first release on; under RecompLauncher the program does not
   check, the launcher does.
 - **One menu and launcher**: [recomp-menu](https://github.com/adriadam10/recomp-menu), with the app's own icon.
-- **A compile cache that hits.** sccache, here and in CI. The translated code depends only on `crates/runtime`
-  (processor and memory): a change there rebuilds the whole game, so what changes often goes in another crate.
-- **Mods are a basic feature.** Riivolution mods (`crates/hw/src/riivolution.rs`, `mods.rs`) replace the disc's files as the
+- **A compile cache that hits.** sccache, here and in CI. The translated code depends only on recomp-wii's
+  `runtime` (processor and memory).
+- **Mods are a basic feature.** Riivolution mods (recomp-wii's `hw`, `riivolution.rs` and `mods.rs`) replace the disc's files as the
   game runs, and the copy is never changed. A mod's code is never interpreted: translated ahead of time, or reported as not
   applied.
 - **Text is typed on the computer's keyboard.** While the game's own on-screen keyboard is up, letters, Backspace, Return
@@ -36,11 +36,13 @@ A static recompilation of *Mario & Sonic at the London 2012 Olympic Games* (Wii)
 - **The running game takes orders.** `tools/live.sh` opens it, presses, points, types and takes a picture; a way through the
   game is found with it, not with presses written blind.
 
-- **The game's code is a library the player's machine makes** (`crates/code`), with the player's Rust compiler or one it downloads.
-  What it shares with the program is `crates/runtime/src/shared.rs`, C's way only: the two may come from different compilers.
-  Changing what it is made from (`crates/code/build.rs`) makes every player compile it again: about ten minutes.
-- **What CI checks has no game.** `.github/workflows/ci.yml` runs the tests and compiles the program; the library is tried with an
-  executable made for it (`crates/code/tests/library.rs`).
+- **The game's code is a library the player's machine makes** (`crates/code` and recomp-wii's `library`), with the player's Rust
+  compiler or one it downloads. Changing what it is made from (`stamp` in `crates/code/src/lib.rs`, and in recomp-wii its translator and
+  runtime) makes every player compile it again: about ten minutes, and a line in the changelog.
+- **What is not of this game goes in [recomp-wii](https://github.com/adriadam10/recomp-wii)**, the base shared with other recomps, and
+  comes here by its tag, the same for every crate (`Cargo.toml`). To try a change before it has one, `[patch]` it to a local copy.
+- **What CI checks has no game.** `.github/workflows/ci.yml` runs the tests and compiles the program; recomp-wii's own tries the
+  library with an executable made for it.
 
 ## Conventions
 

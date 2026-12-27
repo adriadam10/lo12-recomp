@@ -5,12 +5,6 @@ version.workspace = true
 license.workspace = true
 
 [dependencies]
-recomp-update = { git = "https://github.com/adriadam10/recomp-update", tag = "v0.1.0" }
-sb4-dol = { path = "../dol" }
-sb4-recomp = { path = "../recomp" }
-liblzma = { version = "0.4", default-features = false, features = ["static"] }
-tar = { version = "0.4", default-features = false }
-
-[dev-dependencies]
-libloading = "0.9"
-sb4-runtime = { path = "../runtime" }
+wii-dol.workspace = true
+wii-library.workspace = true
+wii-recomp.workspace = true

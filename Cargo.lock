@@ -1016,19 +1016,16 @@ name = "lo12"
 version = "0.0.1"
 dependencies = [
  "lo12-code",
+ "wii-library",
 ]
 
 [[package]]
 name = "lo12-code"
 version = "0.0.1"
 dependencies = [
- "libloading 0.9.1",
- "liblzma",
- "recomp-update",
- "sb4-dol",
- "sb4-recomp",
- "sb4-runtime",
- "tar",
+ "wii-dol",
+ "wii-library",
+ "wii-recomp",
 ]
 
 [[package]]
@@ -1036,18 +1033,19 @@ name = "lo12-game"
 version = "0.0.1"
 dependencies = [
  "libc",
- "libloading 0.9.1",
  "lo12-code",
  "lo12-menu",
  "recomp-update",
- "sb4-audio",
- "sb4-disc",
- "sb4-dol",
- "sb4-hw",
- "sb4-input",
- "sb4-render",
- "sb4-runtime",
- "sb4-settings",
+ "wii-audio",
+ "wii-disc",
+ "wii-dol",
+ "wii-game",
+ "wii-hw",
+ "wii-input",
+ "wii-library",
+ "wii-render",
+ "wii-runtime",
+ "wii-settings",
 ]
 
 [[package]]
@@ -1924,206 +1922,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "sb4-assets"
-version = "0.0.1"
-
-[[package]]
-name = "sb4-audio"
-version = "0.0.1"
-dependencies = [
- "cpal",
- "sb4-runtime",
- "sb4-sdl",
-]
-
-[[package]]
-name = "sb4-disc"
-version = "0.0.1"
-dependencies = [
- "bzip2",
- "liblzma",
- "ruzstd",
-]
-
-[[package]]
-name = "sb4-dol"
-version = "0.0.1"
-
-[[package]]
-name = "sb4-formats"
-version = "0.0.1"
-dependencies = [
- "sb4-assets",
- "sb4-hd",
-]
-
-[[package]]
-name = "sb4-gx"
-version = "0.0.1"
-dependencies = [
- "sb4-hd",
- "sb4-runtime",
-]
-
-[[package]]
-name = "sb4-hd"
-version = "0.0.1"
-dependencies = [
- "bcdec_rs",
- "crc32fast",
- "flate2",
- "png",
- "xxhash-rust",
-]
-
-[[package]]
-name = "sb4-hw"
-version = "0.0.1"
-dependencies = [
- "libc",
- "objc2 0.6.5",
- "objc2-foundation 0.3.2",
- "roxmltree",
- "sb4-audio",
- "sb4-disc",
- "sb4-gx",
- "sb4-hd",
- "sb4-perf",
- "sb4-runtime",
- "windows-sys 0.101.0",
-]
-
-[[package]]
-name = "sb4-input"
-version = "0.0.1"
-dependencies = [
- "gilrs",
- "libloading 0.9.1",
- "objc2 0.5.3",
- "sb4-sdl",
- "sb4-settings",
- "windows-sys 0.101.0",
-]
-
-[[package]]
-name = "sb4-j3d"
-version = "0.0.1"
-dependencies = [
- "sb4-assets",
-]
-
-[[package]]
-name = "sb4-look"
-version = "0.0.1"
-dependencies = [
- "egui",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-core-foundation",
- "objc2-core-graphics",
- "objc2-foundation 0.3.2",
- "png",
- "sb4-disc",
- "sb4-formats",
- "sb4-hd",
- "sb4-presence",
- "sb4-sdl",
- "sb4-settings",
- "serde",
- "toml",
- "windows-sys 0.101.0",
- "xxhash-rust",
-]
-
-[[package]]
-name = "sb4-perf"
-version = "0.0.1"
-dependencies = [
- "libc",
- "windows-sys 0.101.0",
-]
-
-[[package]]
-name = "sb4-ppc"
-version = "0.0.1"
-
-[[package]]
-name = "sb4-presence"
-version = "0.0.1"
-
-[[package]]
-name = "sb4-recomp"
-version = "0.0.1"
-dependencies = [
- "sb4-dol",
- "sb4-ppc",
-]
-
-[[package]]
-name = "sb4-render"
-version = "0.0.1"
-dependencies = [
- "ash",
- "bytemuck",
- "egui",
- "libc",
- "libloading 0.9.1",
- "objc2 0.5.3",
- "objc2-app-kit 0.2.2",
- "objc2-foundation 0.2.2",
- "objc2-quartz-core",
- "png",
- "sb4-formats",
- "sb4-gx",
- "sb4-hd",
- "sb4-input",
- "sb4-j3d",
- "sb4-look",
- "sb4-perf",
- "sb4-runtime",
- "sb4-sdl",
- "sb4-settings",
- "sb4-xr",
- "windows-sys 0.101.0",
- "winit",
-]
-
-[[package]]
-name = "sb4-runtime"
-version = "0.0.1"
-dependencies = [
- "libc",
-]
-
-[[package]]
-name = "sb4-sdl"
-version = "0.0.1"
-dependencies = [
- "libloading 0.9.1",
-]
-
-[[package]]
-name = "sb4-settings"
-version = "0.0.1"
-dependencies = [
- "objc2-foundation 0.3.2",
- "serde",
- "toml",
-]
-
-[[package]]
-name = "sb4-xr"
-version = "0.0.1"
-dependencies = [
- "ash",
- "libloading 0.9.1",
- "openxr",
- "sb4-input",
- "sb4-settings",
- "windows-sys 0.101.0",
-]
-
-[[package]]
 name = "schannel"
 version = "0.1.31"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2624,6 +2422,251 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "293198dcebfb821155b5092ab94b5a82ff180eddd7241df3bd6e66a4ffd1a585"
 dependencies = [
  "rustls-pki-types",
+]
+
+[[package]]
+name = "wii-assets"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+
+[[package]]
+name = "wii-audio"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "cpal",
+ "wii-runtime",
+ "wii-sdl",
+]
+
+[[package]]
+name = "wii-disc"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "bzip2",
+ "liblzma",
+ "ruzstd",
+]
+
+[[package]]
+name = "wii-dol"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+
+[[package]]
+name = "wii-formats"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "wii-assets",
+ "wii-hd",
+]
+
+[[package]]
+name = "wii-game"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+
+[[package]]
+name = "wii-gx"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "wii-game",
+ "wii-hd",
+ "wii-runtime",
+]
+
+[[package]]
+name = "wii-hd"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "bcdec_rs",
+ "png",
+ "wii-game",
+ "xxhash-rust",
+]
+
+[[package]]
+name = "wii-hw"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "libc",
+ "objc2 0.6.5",
+ "objc2-foundation 0.3.2",
+ "roxmltree",
+ "wii-audio",
+ "wii-disc",
+ "wii-game",
+ "wii-gx",
+ "wii-hd",
+ "wii-perf",
+ "wii-runtime",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "wii-input"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "gilrs",
+ "libloading 0.9.1",
+ "objc2 0.5.3",
+ "wii-sdl",
+ "wii-settings",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "wii-j3d"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "wii-assets",
+]
+
+[[package]]
+name = "wii-library"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "libloading 0.9.1",
+ "liblzma",
+ "recomp-update",
+ "tar",
+ "wii-recomp",
+ "wii-runtime",
+]
+
+[[package]]
+name = "wii-look"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "egui",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-foundation 0.3.2",
+ "png",
+ "serde",
+ "toml",
+ "wii-disc",
+ "wii-formats",
+ "wii-game",
+ "wii-hd",
+ "wii-presence",
+ "wii-sdl",
+ "wii-settings",
+ "windows-sys 0.101.0",
+ "xxhash-rust",
+]
+
+[[package]]
+name = "wii-perf"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "libc",
+ "windows-sys 0.101.0",
+]
+
+[[package]]
+name = "wii-ppc"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+
+[[package]]
+name = "wii-presence"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "wii-game",
+]
+
+[[package]]
+name = "wii-recomp"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "wii-dol",
+ "wii-ppc",
+]
+
+[[package]]
+name = "wii-render"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "ash",
+ "bytemuck",
+ "egui",
+ "libc",
+ "libloading 0.9.1",
+ "objc2 0.5.3",
+ "objc2-app-kit 0.2.2",
+ "objc2-foundation 0.2.2",
+ "objc2-quartz-core",
+ "png",
+ "wii-formats",
+ "wii-game",
+ "wii-gx",
+ "wii-hd",
+ "wii-input",
+ "wii-j3d",
+ "wii-look",
+ "wii-perf",
+ "wii-runtime",
+ "wii-sdl",
+ "wii-settings",
+ "wii-xr",
+ "windows-sys 0.101.0",
+ "winit",
+]
+
+[[package]]
+name = "wii-runtime"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "wii-sdl"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "libloading 0.9.1",
+]
+
+[[package]]
+name = "wii-settings"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "objc2-foundation 0.3.2",
+ "serde",
+ "toml",
+ "wii-game",
+]
+
+[[package]]
+name = "wii-xr"
+version = "0.1.0"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.1.0#2a36036cada71812392d99338a4e2f0c37e7dd15"
+dependencies = [
+ "ash",
+ "libloading 0.9.1",
+ "openxr",
+ "wii-input",
+ "wii-settings",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]

@@ -1,7 +1,7 @@
 name: CI
 
-# Everything that needs no copy of the game: the tests of the recompiler and of what replaces the console, that the
-# program compiles, and, with an executable made for it, the way from the game's code to a library that runs.
+# Everything that needs no copy of the game: the tests, and that the program compiles. The recompiler and what replaces
+# the console have a CI of their own, in recomp-wii.
 on:
   push:
     branches: [main]
@@ -74,5 +74,3 @@ jobs:
           install: mingw-w64-ucrt-x86_64-toolchain mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-rust mingw-w64-ucrt-x86_64-sdl3
       - name: The program
         run: cargo check --release --locked -p lo12-game
-      - name: The game's code, with the compiler the player downloads
-        run: LO12_FETCH=1 cargo test --locked -p lo12-code

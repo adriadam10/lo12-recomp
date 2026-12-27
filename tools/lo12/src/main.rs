@@ -5,9 +5,10 @@
 //! the folder that holds `sys/main.dol`, and `data/code`), or `recompile [EXTRACTED_DIR]`, which only writes the source,
 //! in `game-build/code`, or `stamp`, which prints the name of the library this source makes.
 
-use lo12_code::{Result, compile, library, translate::translate};
+use lo12_code::{Result, library, stamp, translate::translate};
 use std::ffi::OsString;
 use std::path::Path;
+use wii_library::compile;
 
 const SOURCE: &str = "game-build/code";
 
@@ -37,7 +38,7 @@ fn build(game: &Path, folder: &Path) -> Result<()> {
         // SAFETY: no other thread runs yet that could read them.
         unsafe { std::env::remove_var(name) };
     }
-    compile::compile(&toolchain, Path::new(SOURCE), folder, compile::jobs(), &|done| eprint!("\r{:3.0} %", done * 100.0))?;
+    compile::compile(&toolchain, stamp(), Path::new(SOURCE), folder, compile::jobs(), &|done| eprint!("\r{:3.0} %", done * 100.0))?;
     println!("\n{}", library.display());
     Ok(())
 }
@@ -49,7 +50,7 @@ fn main() -> Result<()> {
         ["build", game] => build(game.as_ref(), "data/code".as_ref()),
         ["build", game, folder] => build(game.as_ref(), folder.as_ref()),
         ["stamp"] => {
-            println!("{}", lo12_code::STAMP);
+            println!("{}", stamp());
             Ok(())
         }
         ["recompile"] => translate("game".as_ref(), SOURCE.as_ref()).map(|stats| println!("{stats:#?}")),

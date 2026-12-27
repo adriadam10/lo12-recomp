@@ -10,7 +10,7 @@
 use crate::code::original;
 use crate::remote::{ERR_NONE, call_guest, connected};
 use crate::sound;
-use sb4_runtime::{Cpu, GuestFn, Mem};
+use wii_runtime::{Cpu, GuestFn, Mem};
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Mutex, MutexGuard};

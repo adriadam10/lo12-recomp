@@ -25,9 +25,9 @@ mod sound;
 mod speaker;
 mod remote;
 
-use sb4_hw::{GuestOs, Paths, Surround, boot};
+use wii_hw::{GuestOs, Paths, Surround, boot};
 use lo12_code::versions::Version;
-use sb4_runtime::Mem;
+use wii_runtime::Mem;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -85,7 +85,16 @@ fn options() -> AnyResult<Options> {
     Ok(options)
 }
 
+const GAME: wii_game::Game = wii_game::Game {
+    title: "Mario & Sonic at the London 2012 Olympic Games",
+    program: "lo12-recomp",
+    app_id: "lo12-recomp",
+    versions: &["SIIP8P", "SIIE8P", "SIIJ01", "SIIK01"],
+    discord: None,
+};
+
 fn main() -> AnyResult<()> {
+    wii_game::set(GAME);
     let options = options()?;
     let (data, disc) = (options.data.clone(), options.disc());
     if let Some(copy) = &options.prepare {
@@ -99,18 +108,18 @@ fn main() -> AnyResult<()> {
     places::log_to(&data.join("logs"))?;
     let settings = lo12_menu::Settings::read(&data.join("settings.ini"))?;
     mods::turn_on(&data)?;
-    let dol = sb4_dol::Dol::parse(std::fs::read(disc.join("sys/main.dol"))?)?;
+    let dol = wii_dol::Dol::parse(std::fs::read(disc.join("sys/main.dol"))?)?;
     let (boot_bin, bi2_bin, fst_bin, ios) = boot::read_boot_files(&disc)?;
     let id = String::from_utf8_lossy(&boot_bin[..6]);
     let version = Version::of(&id).map_err(|e| e.to_string())?;
     eprintln!("[game] {} ({})", version.id, version.region);
-    sb4_hw::crash::install(
-        sb4_hw::crash::Config { dir: data.join("crashes"), version: places::VERSION.unwrap_or("dev").into(), settings: format!("{settings:?}") },
+    wii_hw::crash::install(
+        wii_hw::crash::Config { dir: data.join("crashes"), version: places::VERSION.unwrap_or("dev").into(), settings: format!("{settings:?}") },
         None,
     );
-    sb4_render::on_failure(sb4_hw::crash::report_error);
+    wii_render::on_failure(wii_hw::crash::report_error);
     let mem = Mem::new();
-    sb4_hw::crash::attach_memory(mem);
+    wii_hw::crash::attach_memory(mem);
     for section in &dol.sections {
         mem.write_bytes(section.address, dol.section_bytes(section));
     }
@@ -119,19 +128,19 @@ fn main() -> AnyResult<()> {
     mods::write(mem, &dol);
     code::load(&data.join("code"), version)?;
     name::set_place(version.name_screen);
-    let _ = sb4_hw::EXIT.set(sb4_render::exit);
+    let _ = wii_hw::EXIT.set(wii_render::exit);
     pause::install(&places::manifest(), data.join("settings.ini"), settings.clone())?;
-    let (display, mut sink) = sb4_render::create(window(&settings, &data, disc.join("files")))?;
+    let (display, mut sink) = wii_render::create(window(&settings, &data, disc.join("files")))?;
     let system = lo12_menu::system_language();
     let language = settings.console_language(&system);
     eprintln!("[language] the game starts in {language}, the console's number for it (the settings say {}, the system {system:?})", settings.language);
     language::start(language, data.join("settings.ini"));
     let paths = Paths { disc, nand: data.join("nand"), save_backups: None, language: Some(language), surround: Surround::Off };
-    sb4_hw::install(mem, GUEST_OS, paths, || {})?;
+    wii_hw::install(mem, GUEST_OS, paths, || {})?;
     sound::start(settings.volume as f32 / 100.0, options.dump_audio.as_deref())?;
     rate::set_full(settings.full_rate);
     // The second player: a second gamepad, while one is connected.
-    sb4_input::configure(sb4_settings::InputSettings { co_star: sb4_settings::CoStar::Gamepad, ..sb4_settings::InputSettings::as_in_the_readme() });
+    wii_input::configure(wii_settings::InputSettings { co_star: wii_settings::CoStar::Gamepad, ..wii_settings::InputSettings::as_in_the_readme() });
     if options.press.is_some() {
         script::take_over();
     }
@@ -139,24 +148,24 @@ fn main() -> AnyResult<()> {
         ctl::start(pipe.as_ref(), mem).map_err(|e| format!("LO12_CTL: {e}"))?;
     }
     let mut watch = std::env::var_os("LO12_CTL").map(|_| draws::Watch::default());
-    sb4_hw::set_frame_sink(Box::new(move |mut frame| {
+    wii_hw::set_frame_sink(Box::new(move |mut frame| {
         if let Some(watch) = &mut watch {
             watch.frame(&frame);
         }
         // When the console would show it, for the window to show each as long as the others.
-        frame.due = sb4_hw::next_field();
+        frame.due = wii_hw::next_field();
         FRAMES.store(frame.picture, Ordering::Relaxed);
-        let draws = frame.commands.iter().filter(|c| matches!(c, sb4_hw::gx::Command::Draw(_))).count();
+        let draws = frame.commands.iter().filter(|c| matches!(c, wii_hw::gx::Command::Draw(_))).count();
         DRAWS.fetch_add(draws as u64, Ordering::Relaxed);
         sink(frame);
     }));
     // The game waits for the window at its own wait for the screen, where its sound goes on.
-    sb4_hw::set_field_gate(sb4_render::frames_full);
+    wii_hw::set_field_gate(wii_render::frames_full);
 
     std::thread::Builder::new().name("guest main".into()).stack_size(MAIN_THREAD_STACK).spawn(move || {
-        sb4_hw::run_main_thread(dol.entry);
+        wii_hw::run_main_thread(dol.entry);
         eprintln!("END: the guest entry point returned");
-        sb4_render::exit(2);
+        wii_render::exit(2);
     })?;
     std::thread::spawn(move || {
         for second in 1.. {
@@ -166,12 +175,12 @@ fn main() -> AnyResult<()> {
                 script.second(second);
             }
             if options.seconds.is_some() {
-                sb4_render::shoot(data.join(format!("shots/{second:03}.png")));
+                wii_render::shoot(data.join(format!("shots/{second:03}.png")));
             }
             if options.seconds == Some(second) {
-                sb4_hw::finish_saving();
+                wii_hw::finish_saving();
                 eprintln!("END: time is up");
-                sb4_render::exit(0);
+                wii_render::exit(0);
             }
         }
     });
@@ -203,11 +212,11 @@ fn launcher(options: &Options) -> Result<lo12_menu::Leave, String> {
 }
 
 /// The game's window, in front, as the player's settings say.
-fn window(settings: &lo12_menu::Settings, data: &std::path::Path, game_files: PathBuf) -> sb4_render::Options {
-    use sb4_settings::{Vsync, WindowMode};
-    sb4_render::Options {
+fn window(settings: &lo12_menu::Settings, data: &std::path::Path, game_files: PathBuf) -> wii_render::Options {
+    use wii_settings::{Vsync, WindowMode};
+    wii_render::Options {
         title: "Mario & Sonic at the London 2012 Olympic Games".into(),
-        settings: sb4_render::Settings {
+        settings: wii_render::Settings {
             aspect: 16.0 / 9.0,
             lines: Some(settings.lines),
             msaa: settings.msaa as u8,
@@ -215,10 +224,10 @@ fn window(settings: &lo12_menu::Settings, data: &std::path::Path, game_files: Pa
             vsync: if settings.vsync { Vsync::On } else { Vsync::Off },
             interpolate: settings.smooth,
             cache_dir: Some(data.join("cache")),
-            ..sb4_render::example_settings()
+            ..wii_render::example_settings()
         },
         aspect_from_window: false,
-        display: sb4_settings::DisplaySettings {
+        display: wii_settings::DisplaySettings {
             window_mode: if settings.fullscreen { WindowMode::Borderless } else { WindowMode::Windowed },
             width: 1280,
             height: 720,

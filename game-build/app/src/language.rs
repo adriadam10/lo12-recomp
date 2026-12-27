@@ -7,7 +7,7 @@
 
 use crate::code::original;
 use lo12_menu::Settings;
-use sb4_runtime::{Cpu, GuestFn};
+use wii_runtime::{Cpu, GuestFn};
 use std::path::PathBuf;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU8, Ordering};

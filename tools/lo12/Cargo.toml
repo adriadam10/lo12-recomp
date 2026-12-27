@@ -6,3 +6,4 @@ license.workspace = true
 
 [dependencies]
 lo12-code = { path = "../../crates/code" }
+wii-library.workspace = true

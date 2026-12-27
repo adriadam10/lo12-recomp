@@ -3,8 +3,8 @@
 use crate::{rate, sound};
 use lo12_menu::Settings;
 use lo12_menu::pause::{self, Pause, held};
-use sb4_render::pause::{Input, PauseMenu, Pointer, PointerButton, Triangles, Update};
-use sb4_settings::{InternalResolution, Vsync};
+use wii_render::pause::{Input, PauseMenu, Pointer, PointerButton, Triangles, Update};
+use wii_settings::{InternalResolution, Vsync};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
@@ -28,7 +28,7 @@ struct Menu {
 /// Makes it the menu the game's window opens.
 pub fn install(manifest: &Path, file: PathBuf, settings: Settings) -> Result<(), String> {
     let screens = Pause::new(manifest, &file)?;
-    sb4_render::pause::set_pause_menu(Box::new(Menu {
+    wii_render::pause::set_pause_menu(Box::new(Menu {
         screens,
         open: false,
         file,
@@ -45,8 +45,8 @@ pub fn install(manifest: &Path, file: PathBuf, settings: Settings) -> Result<(),
 }
 
 /// The part of the renderer's settings that changes while the game runs. (The rest waits for its next start.)
-fn renderers(settings: &Settings) -> sb4_settings::Settings {
-    let mut all = sb4_settings::Settings::default();
+fn renderers(settings: &Settings) -> wii_settings::Settings {
+    let mut all = wii_settings::Settings::default();
     let graphics = &mut all.graphics;
     graphics.internal_resolution = match settings.lines {
         720 => InternalResolution::P720,
@@ -58,7 +58,7 @@ fn renderers(settings: &Settings) -> sb4_settings::Settings {
     graphics.anisotropy = settings.anisotropy as u8;
     graphics.vsync = if settings.vsync { Vsync::On } else { Vsync::Off };
     graphics.frame_interpolation = settings.smooth;
-    graphics.texture_filter = sb4_settings::TextureFilter::Game;
+    graphics.texture_filter = wii_settings::TextureFilter::Game;
     all
 }
 

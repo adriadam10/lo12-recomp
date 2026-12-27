@@ -5,8 +5,8 @@
 //! turn off, and A and B are out of reach. A gamepad has no 1 and 2, and nobody turns it: there right is right, A is 2
 //! and B is 1, with Z for B and C for A. Outside the events the stick moves the choice as the pad does.
 
-use sb4_input::{Remote, button};
-use sb4_runtime::Mem;
+use wii_input::{Remote, button};
+use wii_runtime::Mem;
 use std::sync::atomic::{AtomicU8, Ordering};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

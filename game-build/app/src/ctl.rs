@@ -15,7 +15,7 @@
 //! (GPL-3.0), which has it from mkw-recomp (MIT).
 
 use crate::script::{self, Step};
-use sb4_runtime::Mem;
+use wii_runtime::Mem;
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -88,16 +88,16 @@ fn obey(order: Order, playing: &mut bool, mem: Mem) -> Result<(), String> {
         Order::Second(step, held) => {
             match step {
                 Step::Press(buttons) => {
-                    sb4_input::hold_second(buttons);
+                    wii_input::hold_second(buttons);
                     std::thread::sleep(held);
-                    sb4_input::hold_second(0);
+                    wii_input::hold_second(0);
                 }
-                Step::Point(place) => sb4_input::point_second(Some(place)),
+                Step::Point(place) => wii_input::point_second(Some(place)),
                 _ => {}
             }
             std::thread::sleep(MOMENT);
         }
-        Order::SecondGone => sb4_input::leave_second(),
+        Order::SecondGone => wii_input::leave_second(),
         Order::Shaking(on) => {
             if !std::mem::replace(playing, true) {
                 script::take_over();
@@ -121,7 +121,7 @@ fn obey(order: Order, playing: &mut bool, mem: Mem) -> Result<(), String> {
                 std::thread::sleep(MOMENT);
             }
         }
-        Order::Shot(path) => sb4_render::shoot(path),
+        Order::Shot(path) => wii_render::shoot(path),
         Order::Draws(folder) => crate::draws::ask(folder),
         Order::Memory(path) => {
             let all = [mem.read_bytes(0x8000_0000, 24 << 20), mem.read_bytes(0x9000_0000, 64 << 20)].concat();
@@ -129,11 +129,11 @@ fn obey(order: Order, playing: &mut bool, mem: Mem) -> Result<(), String> {
         }
         Order::Free => {
             *playing = false;
-            sb4_input::free();
+            wii_input::free();
         }
         Order::Exit => {
-            sb4_hw::finish_saving();
-            sb4_render::exit(0);
+            wii_hw::finish_saving();
+            wii_render::exit(0);
         }
     }
     Ok(())
@@ -161,7 +161,7 @@ pub fn start(path: &Path, mem: Mem) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use sb4_input::button;
+    use wii_input::button;
 
     #[test]
     fn orders_are_read_as_written() {

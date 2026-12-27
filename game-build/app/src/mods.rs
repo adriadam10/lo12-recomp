@@ -1,12 +1,12 @@
 //! The player's mods: each folder in the data folder's `mods`, laid out for Riivolution. Which are on and which wins is the
 //! player's, in the launcher (`lo12_menu::mods`); until it is changed, all of them, in the order of their names.
 //!
-//! Their files take the place of the disc's (`sb4_hw::mods`). A write into the game's own code is not applied, and said:
+//! Their files take the place of the disc's (`wii_hw::mods`). A write into the game's own code is not applied, and said:
 //! that code was translated before, and nothing here interprets it.
 
-use sb4_dol::{Dol, SectionKind};
-use sb4_hw::mods::{Memory, memory, set, write_memory};
-use sb4_runtime::Mem;
+use wii_dol::{Dol, SectionKind};
+use wii_hw::mods::{Memory, memory, set, write_memory};
+use wii_runtime::Mem;
 use std::path::Path;
 
 /// Turns on the player's mods in the data folder. Before the disc is read.

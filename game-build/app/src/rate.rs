@@ -4,7 +4,7 @@
 //! it shows one. Its clock is the real time between pictures, so an event goes at the same speed with one refresh each.
 
 use crate::code::original;
-use sb4_runtime::{Cpu, GuestFn};
+use wii_runtime::{Cpu, GuestFn};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 /// What of `lo12.cfg` is here.

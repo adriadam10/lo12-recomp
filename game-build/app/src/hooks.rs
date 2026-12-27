@@ -2,9 +2,9 @@
 //! translated original stays available (`original`). Adapted from FaceShip's `game/app/src/hooks.rs`.
 
 use crate::code::original;
-use sb4_hw::report::{self, GuestArgs};
-use sb4_hw::sched;
-use sb4_runtime::{Cpu, GuestFn, module_loaded, module_unloaded};
+use wii_hw::report::{self, GuestArgs};
+use wii_hw::sched;
+use wii_runtime::{Cpu, GuestFn, module_loaded, module_unloaded};
 
 /// What of `lo12.cfg` is here.
 pub const HOOKS: [(&str, GuestFn); 8] = [

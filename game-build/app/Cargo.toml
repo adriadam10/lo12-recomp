@@ -6,15 +6,16 @@ license.workspace = true
 
 [dependencies]
 lo12-code = { path = "../../crates/code" }
-libloading = "0.9"
 libc = "0.2"
-sb4-runtime = { path = "../../crates/runtime" }
-sb4-dol = { path = "../../crates/dol" }
-sb4-hw = { path = "../../crates/hw" }
-sb4-render = { path = "../../crates/render" }
-sb4-settings = { path = "../../crates/settings" }
-sb4-input = { path = "../../crates/input" }
-sb4-disc = { path = "../../crates/disc" }
+wii-game.workspace = true
+wii-library.workspace = true
+wii-runtime.workspace = true
+wii-dol.workspace = true
+wii-hw.workspace = true
+wii-render.workspace = true
+wii-settings.workspace = true
+wii-input.workspace = true
+wii-disc.workspace = true
 lo12-menu = { path = "../../crates/menu" }
 recomp-update = { git = "https://github.com/adriadam10/recomp-update", tag = "v0.1.0" }
-sb4-audio = { path = "../../crates/audio" }
+wii-audio.workspace = true

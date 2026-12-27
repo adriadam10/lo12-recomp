@@ -5,8 +5,8 @@
 //! colours). Each texture is `ID.pam`, which ImageMagick reads; one that ends in `copy` was made by the game from its
 //! own picture, and is not written. `tools/live.sh` keeps the textures: without orders, nothing is kept.
 
-use sb4_hw::gx::vertex::VERTEX_SIZE;
-use sb4_hw::gx::frame::{Command, Draw, Frame, extra};
+use wii_hw::gx::vertex::VERTEX_SIZE;
+use wii_hw::gx::frame::{Command, Draw, Frame, extra};
 use std::collections::HashMap;
 use std::fmt::Write;
 use std::path::{Path, PathBuf};

@@ -2,6 +2,17 @@
 
 For players: what changed in each release.
 
+## 1.1.0
+
+**Your copy can now be from any region.** The game's code is prepared again once, as in every update that changes how it is made.
+
+### Changes
+
+- Copies from the USA (`SIIE8P`), Japan (`SIIJ01`) and Korea (`SIIK01`) work too, besides the European one.
+- `System's`, the language's usual setting, works on Windows: there the game was always in English. And every copy, whatever its
+  region, can be in any of the game's eight languages, Korean now among them.
+- The left stick's click and the `` ` `` key no longer make the game run at four times its speed (#2).
+
 ## 1.0.0
 
 **The first release: the game, native on Windows and Linux, from your own copy.** The 31 events of Single Match open and have been

@@ -3,7 +3,7 @@
 //! The screens are recomp-menu's (`third_party/recomp-menu`); `cpp/` gives them this game's words and looks. The
 //! settings are those of `recomplauncher.json`, kept in a `key=value` file that [`Settings`] reads.
 
-use std::ffi::{CString, c_char, c_int};
+use std::ffi::{CStr, CString, c_char, c_int};
 use std::path::{Path, PathBuf};
 
 pub mod pause;
@@ -30,6 +30,20 @@ pub struct Launcher {
     pub logs: PathBuf,
     /// No home: only the set-up if it is needed, and then the game (from another launcher).
     pub straight: bool,
+}
+
+/// The language the player's system is in, as its two letters or as `LANG` gives it; empty if it does not say.
+pub fn system_language() -> String {
+    unsafe extern "C" {
+        fn lo12_system_language(code: *mut c_char, size: usize);
+    }
+    let set = ["LC_ALL", "LC_MESSAGES", "LANG"].iter().find_map(|name| std::env::var(name).ok().filter(|v| !v.is_empty()));
+    set.unwrap_or_else(|| {
+        let mut code = [0u8; 16];
+        // SAFETY: it writes a string that ends within the size it is given.
+        unsafe { lo12_system_language(code.as_mut_ptr().cast(), code.len()) };
+        CStr::from_bytes_until_nul(&code).map(|code| code.to_string_lossy().into_owned()).unwrap_or_default()
+    })
 }
 
 unsafe extern "C" {

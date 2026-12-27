@@ -1,6 +1,7 @@
 //! The game's executable and its modules, from the player's extracted copy, as Rust source.
 
-use crate::{GAME_ID, Result, cpk};
+use crate::versions::Version;
+use crate::{Result, cpk};
 use sb4_recomp::{Analysis, Config, GenStats, RegionMap};
 use std::path::Path;
 
@@ -15,11 +16,7 @@ pub const PARTS: usize = 320;
 /// Translates the game in `game` (the folder that holds `sys` and `files`) into source files in `out`.
 pub fn translate(game: &Path, out: &Path) -> Result<GenStats> {
     let read = |name: &str| std::fs::read(game.join(name)).map_err(|e| format!("{}: {e}", game.join(name).display()));
-    let boot = read("sys/boot.bin")?;
-    let id = String::from_utf8_lossy(boot.get(..6).ok_or("sys/boot.bin is too short")?).into_owned();
-    if id != GAME_ID {
-        return Err(format!("this copy is {id}; only {GAME_ID} (Europe) is supported").into());
-    }
+    let version = Version::of_copy(game)?;
     let mut dol = sb4_dol::Dol::parse(read("sys/main.dol")?)?;
     let mut files = cpk::folder(&game.join(PACKAGE), MODULES)?;
     files.sort_by(|a, b| a.name.cmp(&b.name));
@@ -28,9 +25,10 @@ pub fn translate(game: &Path, out: &Path) -> Result<GenStats> {
     let modules: Vec<Vec<u8>> = files.into_iter().filter(|f| f.name.ends_with(".rso")).map(|f| f.data).collect();
     let modules = sb4_recomp::module::link(&mut dol, &list, &modules)?;
 
-    let config = Config::parse(CONFIG)?;
-    // One version of the game, so every address stands for itself.
-    let region = RegionMap::parse(&format!("game {GAME_ID}\nrange 7e000000 81800000 0"))?;
+    let mut config = Config::parse(CONFIG)?;
+    config.hooks.insert(version.name_screen, "name_screen".into());
+    // The executable is the same in every version of the game, so every address stands for itself.
+    let region = RegionMap::parse(&format!("game {}\nrange 7e000000 81800000 0", version.id))?;
     let entries: Vec<u32> = config.entries.iter().chain(modules.iter().flat_map(|m| &m.entries)).copied().collect();
     let analysis = Analysis::run_with(&dol, &entries);
     for addr in config.hooks.keys().chain(&config.noreturn) {

@@ -20,6 +20,14 @@ rmenu::Lang GameLanguage(const std::string &settings) {
     return lang;
 }
 
+// The first language the player's system prefers ("es"), empty if it does not say: Windows has no LANG.
+extern "C" void lo12_system_language(char *code, size_t size) {
+    int count = 0;
+    SDL_Locale **locales = SDL_GetPreferredLocales(&count);
+    SDL_strlcpy(code, locales && count > 0 ? locales[0]->language : "", size);
+    SDL_free(locales);
+}
+
 rmenu::Look GameLook(rmenu::Lang lang) {
     AddGameWords();
     rmenu::SetLang(lang);

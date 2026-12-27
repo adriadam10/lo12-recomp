@@ -7,7 +7,7 @@ use std::path::Path;
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
     /// The console's number for the game's language (1 English, 2 German, 3 French, 4 Spanish, 5 Italian, 6 Dutch), and 7
-    /// for Japanese, the console's 0; 0: the system's.
+    /// for Japanese, the console's 0, and 8 for Korean, its 9; 0: the system's.
     pub language: u8,
     pub fullscreen: bool,
     /// The height the game is drawn at (480: the console's).
@@ -70,6 +70,7 @@ impl Settings {
             (0, Some("it")) => 5,
             (0, Some("nl")) => 6,
             (0, Some("ja")) | (7, _) => 0,
+            (0, Some("ko")) | (8, _) => 9,
             (0, _) => 1,
             (chosen, _) => chosen,
         }
@@ -77,7 +78,11 @@ impl Settings {
 
     /// What `language` is for the console's number.
     pub fn language_of(console: u8) -> u8 {
-        if console == 0 { 7 } else { console }
+        match console {
+            0 => 7,
+            9 => 8,
+            same => same,
+        }
     }
 
     pub fn parse(text: &str) -> Self {
@@ -85,7 +90,7 @@ impl Settings {
         for (key, value) in text.lines().filter_map(|line| line.split_once('=')) {
             let Ok(number) = value.trim().parse::<u32>() else { continue };
             match (key.trim(), number) {
-                ("language", 0..=7) => settings.language = number as u8,
+                ("language", 0..=8) => settings.language = number as u8,
                 ("fullscreen", 0 | 1) => settings.fullscreen = number == 1,
                 ("lines", 480 | 720 | 1080 | 1440 | 2160) => settings.lines = number,
                 ("msaa", 1 | 2 | 4 | 8) => settings.msaa = number,
@@ -132,8 +137,8 @@ mod tests {
     #[test]
     fn the_language_is_the_systems_until_one_is_chosen() {
         let system = Settings::default();
-        assert_eq!(["es_ES.UTF-8", "ca_ES.UTF-8", "de_DE", "nl_NL", "ja_JP", "pt_PT", "C", ""].map(|lang| system.console_language(lang)), [4, 4, 2, 6, 0, 1, 1, 1]);
-        for console in 0..=6 {
+        assert_eq!(["es_ES.UTF-8", "ca_ES.UTF-8", "de_DE", "nl_NL", "ja_JP", "ko", "pt_PT", "C", ""].map(|lang| system.console_language(lang)), [4, 4, 2, 6, 0, 9, 1, 1, 1]);
+        for console in [0, 1, 2, 3, 4, 5, 6, 9] {
             assert_eq!(Settings { language: Settings::language_of(console), ..Settings::default() }.console_language("es_ES.UTF-8"), console);
         }
     }

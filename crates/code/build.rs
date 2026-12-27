@@ -3,10 +3,11 @@
 
 use std::path::{Path, PathBuf};
 
-const SOURCES: [&str; 8] = [
+const SOURCES: [&str; 9] = [
     "src/compile.rs",
     "src/cpk.rs",
     "src/translate.rs",
+    "src/versions.rs",
     "../dol/src",
     "../ppc/src",
     "../recomp/src",

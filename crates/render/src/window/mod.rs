@@ -523,7 +523,10 @@ impl sb4_look::ui::Sounds for MenuSounds<'_> {
 impl Menu {
     fn new(options: &Options, in_vr: bool, max_texture_side: usize, refresh_rate: Option<u32>, hdr_active: bool, gpus: Vec<String>) -> Menu {
         let file = options.settings_file.clone();
-        let settings = file.as_deref().and_then(|f| Settings::load_from(f).ok()).unwrap_or_default();
+        let mut settings = file.as_deref().and_then(|f| Settings::load_from(f).ok()).unwrap_or_default();
+        if file.is_none() {
+            settings.input = sb4_settings::InputSettings::as_in_the_readme();
+        }
         // The launcher's look, from the same files and overrides the launcher reads.
         let overrides = match &file {
             Some(f) => sb4_look::assets::ThemeOverrides::load(&f.with_file_name(sb4_look::assets::THEME_FILE_NAME)),

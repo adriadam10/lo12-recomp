@@ -1908,6 +1908,13 @@ impl InputSettings {
     pub const STICK_DEADZONE: f32 = 0.2;
     /// A third of the trigger's travel: star bits are shot by tapping it.
     pub const TRIGGER_THRESHOLD: f32 = 0.35;
+
+    /// What a program without a settings file plays with: only what the README's table of controls says, as its player
+    /// can neither see nor change another key (tests/readme.rs).
+    pub fn as_in_the_readme() -> Self {
+        Self { fast_forward_key: Bound(None), fast_forward_button: Bound(None), ..Self::default() }
+    }
+
     /// What version 1 of the settings file had for the two above.
     const STICK_DEADZONE_V1: f32 = 0.15;
     const TRIGGER_THRESHOLD_V1: f32 = 0.5;

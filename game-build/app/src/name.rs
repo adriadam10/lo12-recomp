@@ -11,8 +11,16 @@
 use crate::code::original;
 use sb4_input::typing::{self, Typed};
 use sb4_runtime::{Cpu, GuestFn};
+use std::sync::atomic::{AtomicU32, Ordering};
 
-/// What of `lo12.cfg` is here.
+/// The place of the hook in the version of the game that is played.
+static AT: AtomicU32 = AtomicU32::new(0);
+
+pub fn set_place(address: u32) {
+    AT.store(address, Ordering::Relaxed);
+}
+
+/// What `crates/code/src/versions.rs` hooks.
 pub const HOOKS: [(&str, GuestFn); 1] = [
     ("name_screen", hle_name_screen),
 ];
@@ -89,7 +97,7 @@ fn typed(c: &mut Cpu, screen: u32, keyboard: u32, typed: Typed) {
 /// The name screen's turn, each frame: `(where the screen's address is)`.
 extern "C" fn hle_name_screen(c: &mut Cpu) {
     let screen = c.mem.r32(c.r[3]);
-    original(0x7f96_0abc, c);
+    original(AT.load(Ordering::Relaxed), c);
     let keyboard = c.mem.r32(screen + KEYBOARD);
     if keyboard == 0 || c.mem.r8(screen + ACCEPTED) != 0 || c.mem.r8(screen + LEFT) != 0 {
         typing::close();

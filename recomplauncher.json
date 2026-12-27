@@ -6,9 +6,9 @@
   "inputs": [
     {
       "id": "game",
-      "label": "Your copy of the European release, SIIP8P (.wbfs, .iso, .rvz, .wia or .ciso)",
+      "label": "Your copy of the game, from any region (.wbfs, .iso, .rvz, .wia or .ciso)",
       "formats": [{ "type": "file", "extensions": ["wbfs", "iso", "rvz", "wia", "ciso"] }],
-      "check": { "ids": ["SIIP8P"] }
+      "check": { "ids": ["SIIP8P", "SIIE8P", "SIIJ01", "SIIK01"] }
     }
   ],
   "start": {
@@ -43,7 +43,8 @@
         { "label": "Español", "set": { "language": "4" } },
         { "label": "Italiano", "set": { "language": "5" } },
         { "label": "Nederlands", "set": { "language": "6" } },
-        { "label": "Japanese", "set": { "language": "7" } }
+        { "label": "Japanese", "set": { "language": "7" } },
+        { "label": "Korean", "set": { "language": "8" } }
       ],
       "defaults": { "language": "0" }
     },

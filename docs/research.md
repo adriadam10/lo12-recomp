@@ -18,7 +18,17 @@
 | [wiikit](https://github.com/vs-sr-dev/wiikit) | MIT | Not the base (OpenGL, less far along), but the source to port for RSO modules and AX sound |
 | [Wiicompiled](https://github.com/patchzyy/Wiicompiled) | GPL-3.0 | Ruled out as a base |
 
-## The game's executable (SIIP8P, revision 0)
+## The versions of the game
+
+Europe `SIIP8P`, USA `SIIE8P`, Japan `SIIJ01` and Korea `SIIK01`, all of revision 0, compared on 27/12/2026:
+
+- Europe and the USA have the same `main.dol` and the same 38 modules, byte for byte: their translated code is one.
+- Japan and Korea have the same `William.cpk`, and a `main.dol` with one byte of data apart from Europe's (0x805958fb: 0, not 2).
+- Between the two pairs five modules differ: `ACTION_PARK`, `GAME_BICYCLE`, `GAME_FOOTBALL`, `STAFF_ROLL` and `TITLE`. Those after
+  `STAFF_ROLL`, 98 KB longer in Japan and Korea, are linked further on, and so is the hook in `TITLE` (`crates/code/src/versions.rs`).
+- All four carry the texts of the eight languages, Korean too.
+
+## The game's executable
 
 - One `main.dol` of 6,351,392 bytes (5.4 MB of code), plus 38 RSO modules and their export list (`William.sel`) inside
   `William.cpk`, under `rso/`: about one per event, 12.4 MB of code in all. RSO modules keep their symbol names.

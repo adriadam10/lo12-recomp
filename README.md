@@ -24,7 +24,9 @@ have not been tried.
 
 - **Windows 10 or 11, or Linux** from 2022 or newer (glibc 2.35), with an x86-64 processor from 2013 or newer (AVX2) and a graphics
   card that has Vulkan 1.3.
-- **European release only**: `SIIP8P`, in English, German, French, Spanish, Italian, Dutch or Japanese.
+- **Your copy of the game, from any region**: Europe (`SIIP8P`), USA (`SIIE8P`), Japan (`SIIJ01`) or Korea (`SIIK01`).
+  Whichever it is, it plays in your system's language, or the one you choose: English, German, French, Spanish, Italian, Dutch, Japanese
+  or Korean.
 
 ## Playing
 
@@ -53,10 +55,11 @@ Everything it writes goes to `~/.local/share/lo12-recomp`, or `%LOCALAPPDATA%\lo
 | B | Left click, Backspace | Right trigger, east |
 | Shake | Right click, E | West, north |
 | Tilt, and the choice in the menus | W A S D, arrows | Left stick; a gamepad with motion sensors, tilted too |
-| Z, C | Left Shift, C | Left trigger, left shoulder |
+| Z, C | Left Shift or left Ctrl, C or middle click | Left trigger, left shoulder |
 | D-pad | R, F, Z, X | D-pad |
-| 1, 2, − | 1, 2, Tab | |
+| 1, 2, −, + | 1, 2, Tab, Escape | +: Start |
 | The program's menu | F2 | Both sticks, View |
+| Pictures a second, on the screen | F3 | |
 
 A shake goes up and down, or to the side the stick or W A S D are pushed to: discus and trampoline ask for swings to one side.
 

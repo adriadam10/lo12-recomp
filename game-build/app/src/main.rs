@@ -26,7 +26,7 @@ mod speaker;
 mod remote;
 
 use sb4_hw::{GuestOs, Paths, Surround, boot};
-use lo12_code::GAME_ID;
+use lo12_code::versions::Version;
 use sb4_runtime::Mem;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -102,9 +102,8 @@ fn main() -> AnyResult<()> {
     let dol = sb4_dol::Dol::parse(std::fs::read(disc.join("sys/main.dol"))?)?;
     let (boot_bin, bi2_bin, fst_bin, ios) = boot::read_boot_files(&disc)?;
     let id = String::from_utf8_lossy(&boot_bin[..6]);
-    if id != GAME_ID {
-        return Err(format!("this copy is {id}; the program needs {GAME_ID}").into());
-    }
+    let version = Version::of(&id).map_err(|e| e.to_string())?;
+    eprintln!("[game] {} ({})", version.id, version.region);
     sb4_hw::crash::install(
         sb4_hw::crash::Config { dir: data.join("crashes"), version: places::VERSION.unwrap_or("dev").into(), settings: format!("{settings:?}") },
         None,
@@ -118,19 +117,21 @@ fn main() -> AnyResult<()> {
     let ios_version = ios.ok_or("tmd.bin does not say which system software the game wants")?;
     boot::setup(mem, &boot::BootImage { boot_bin: &boot_bin, bi2_bin: &bi2_bin, fst_bin: &fst_bin, ios_version });
     mods::write(mem, &dol);
-    code::load(&data.join("code"))?;
+    code::load(&data.join("code"), version)?;
+    name::set_place(version.name_screen);
     let _ = sb4_hw::EXIT.set(sb4_render::exit);
     pause::install(&places::manifest(), data.join("settings.ini"), settings.clone())?;
     let (display, mut sink) = sb4_render::create(window(&settings, &data, disc.join("files")))?;
-    let system = ["LC_ALL", "LC_MESSAGES", "LANG"].iter().find_map(|name| std::env::var(name).ok().filter(|v| !v.is_empty()));
-    let language = settings.console_language(&system.unwrap_or_default());
+    let system = lo12_menu::system_language();
+    let language = settings.console_language(&system);
+    eprintln!("[language] the game starts in {language}, the console's number for it (the settings say {}, the system {system:?})", settings.language);
     language::start(language, data.join("settings.ini"));
     let paths = Paths { disc, nand: data.join("nand"), save_backups: None, language: Some(language), surround: Surround::Off };
     sb4_hw::install(mem, GUEST_OS, paths, || {})?;
     sound::start(settings.volume as f32 / 100.0, options.dump_audio.as_deref())?;
     rate::set_full(settings.full_rate);
     // The second player: a second gamepad, while one is connected.
-    sb4_input::configure(sb4_settings::InputSettings { co_star: sb4_settings::CoStar::Gamepad, ..Default::default() });
+    sb4_input::configure(sb4_settings::InputSettings { co_star: sb4_settings::CoStar::Gamepad, ..sb4_settings::InputSettings::as_in_the_readme() });
     if options.press.is_some() {
         script::take_over();
     }

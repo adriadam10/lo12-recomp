@@ -6,7 +6,8 @@
 //! `wrong-input <id> <why>`. An image whose data is encrypted (WBFS, ISO, CISO) needs the Wii's common key, which this
 //! program does not carry: the player puts it in `common-key.bin`, in the data folder.
 
-use lo12_code::{GAME_ID, compile, compile::Toolchain, library, toolchain, translate::translate};
+use lo12_code::versions::Version;
+use lo12_code::{compile, compile::Toolchain, library, toolchain, translate::translate};
 use sb4_disc::{DiscHeader, Error, extract_opened, load_key_file, open_image};
 use std::ops::Range;
 use std::path::Path;
@@ -19,10 +20,10 @@ const FETCHING: Range<f32> = 0.12..0.2;
 const COMPILING: Range<f32> = 0.2..1.0;
 
 pub fn run(copy: &Path, game: &Path, data: &Path, again: bool) -> Result<(), String> {
-    if !copy.as_os_str().is_empty() {
-        extract(copy, game, &data.join("common-key.bin"))?;
-    }
     let folder = data.join("code");
+    if !copy.as_os_str().is_empty() {
+        extract(copy, game, &folder, &data.join("common-key.bin"))?;
+    }
     if again && library(&folder).exists() {
         std::fs::remove_file(library(&folder)).map_err(|e| e.to_string())?;
     }
@@ -54,14 +55,17 @@ impl Progress {
     }
 }
 
-fn extract(copy: &Path, game: &Path, key: &Path) -> Result<(), String> {
+fn extract(copy: &Path, game: &Path, code: &Path, key: &Path) -> Result<(), String> {
     println!("progress 0 Reading your copy");
     let mut image = open_image(copy).map_err(|e| wrong(&e.to_string()))?;
     let header = DiscHeader::read(image.as_mut()).map_err(|e| wrong(&e.to_string()))?;
-    if header.game_id != GAME_ID {
-        return Err(wrong(&format!("It is {} ({}), and this program needs {GAME_ID}", header.game_id, header.title)));
-    }
+    let version = Version::of(&header.game_id).map_err(|e| wrong(&format!("{}: {e}", header.title)))?;
     let key = key.exists().then(|| load_key_file(key)).transpose().map_err(|e| e.to_string())?;
+    // The library of a version with other code, made or half made: before that version's files go, so that no stop leaves
+    // it with this one's.
+    if code.exists() && !Version::of_copy(game).is_ok_and(|before| before.same_code(version)) {
+        std::fs::remove_dir_all(code).map_err(|e| format!("{}: {e}", code.display()))?;
+    }
     let progress = Progress::new(COPYING, "Copying the game's files");
     let done = extract_opened(image.as_mut(), key.as_ref(), game, |done, total, _| {
         progress.at(done as f32 / total.max(1) as f32);

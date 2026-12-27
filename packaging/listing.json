@@ -6,7 +6,7 @@
   "game": "Mario & Sonic at the London 2012 Olympic Games",
   "igdb_id": "2708",
   "game_year": "2011",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "assets": { "linux": "lo12-recomp-*-linux-x86_64.AppImage", "win": "lo12-recomp-*-windows-x86_64.zip" },
   "blurb": "The Wii's London 2012 Olympics with Mario and Sonic, native on Windows and Linux, at 60 frames a second.",
   "description": "Mario & Sonic at the London 2012 Olympic Games (Wii, from any region) as a native program for Windows and Linux. The game's PowerPC code is translated to Rust and compiled for your CPU: no interpreter, no JIT. Its graphics are drawn with Vulkan at the resolution you choose.\n\nEarly: the 31 events of Single Match open and have been tried for a while, alone, at 60 frames a second; only the 100 m has been played to the end, and with two players on a split screen. London Party and Bonus Mode have not been tried, so expect problems and please report them.\n\nEasy Setup builds the game's code on your PC from your own copy. If you have no Rust compiler, it downloads one just for that and removes it afterwards. English, French, German, Italian, Spanish, Dutch, Japanese and Korean, whatever the region of your copy. Nothing of the game is in the download, and the game connects to nothing on the internet.",

@@ -58,6 +58,11 @@ const rmenu::Phrase kWords[] = {
     {"Compiling the game's code", "Compilando el código del juego", "Compilation du code du jeu", "Der Code des Spiels wird kompiliert",
      "Compilazione del codice del gioco"},
     {"Ready", "Listo", "Prêt", "Fertig", "Pronto"},
+    {"One folder for each mod, as Riivolution has it on its SD card. The code of a mod is not applied.",
+     "Una carpeta por mod, como la tiene Riivolution en su tarjeta SD. El código de un mod no se aplica.",
+     "Un dossier par mod, comme Riivolution l'a sur sa carte SD. Le code d'un mod n'est pas appliqué.",
+     "Ein Ordner pro Mod, wie Riivolution ihn auf seiner SD-Karte hat. Der Code einer Mod wird nicht angewendet.",
+     "Una cartella per ogni mod, come Riivolution la ha nella sua scheda SD. Il codice di una mod non viene applicato."},
 };
 }  // namespace
 

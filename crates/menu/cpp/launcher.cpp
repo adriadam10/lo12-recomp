@@ -8,6 +8,7 @@
 
 #include "host/launcher.h"
 #include "look.h"
+#include "mods.h"
 #include "update.h"
 
 namespace fs = std::filesystem;
@@ -35,7 +36,9 @@ extern "C" int lo12_launch(const char *manifest, const char *settings, const cha
     app.language = [&lang] { return lang; };
     app.play_when_ready = straight;
     app.news = UpdateRows;
-    app.more_settings = [file](rmenu::Menu &) { return std::vector<rmenu::Row>{UpdateSwitch(file)}; };
+    const ModPart mods(kept);
+    app.more_settings = [file, mods](rmenu::Menu &) { return std::vector<rmenu::Row>{mods.Link(), UpdateSwitch(file)}; };
+    app.page = [mods](const std::string &id, rmenu::Menu &menu) { return mods.Page(id, menu); };
     switch (rmenu::Launch(app)) {
     case rmenu::Leave::Play: return 0;
     case rmenu::Leave::Quit: return 1;

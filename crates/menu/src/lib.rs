@@ -3,7 +3,7 @@
 //! The screens are recomp-menu's (`third_party/recomp-menu`); `cpp/` gives them this game's words and looks. The
 //! settings are those of `recomplauncher.json`, kept in a `key=value` file that [`Settings`] reads.
 
-use std::ffi::{CStr, CString, c_char, c_int};
+use std::ffi::{CStr, CString, c_char, c_int, c_void};
 use std::path::{Path, PathBuf};
 
 pub mod pause;
@@ -44,6 +44,23 @@ pub fn system_language() -> String {
         unsafe { lo12_system_language(code.as_mut_ptr().cast(), code.len()) };
         CStr::from_bytes_until_nul(&code).map(|code| code.to_string_lossy().into_owned()).unwrap_or_default()
     })
+}
+
+/// The folders of the player's mods that are on, the first winning where two change the same (the launcher's page "Mods").
+pub fn mods(data: &Path) -> Result<Vec<PathBuf>, String> {
+    unsafe extern "C" {
+        fn lo12_mods(data: *const c_char, each: extern "C" fn(*mut c_void, *const c_char), to: *mut c_void);
+    }
+    extern "C" fn each(to: *mut c_void, path: *const c_char) {
+        // SAFETY: `to` is the list below, and `path` a string that lives until this returns.
+        let (to, path) = unsafe { (&mut *to.cast::<Vec<PathBuf>>(), CStr::from_ptr(path)) };
+        to.push(PathBuf::from(path.to_string_lossy().into_owned()));
+    }
+    let data = text(data)?;
+    let mut found: Vec<PathBuf> = Vec::new();
+    // SAFETY: it calls `each` only before it returns.
+    unsafe { lo12_mods(data.as_ptr(), each, (&raw mut found).cast()) };
+    Ok(found)
 }
 
 unsafe extern "C" {

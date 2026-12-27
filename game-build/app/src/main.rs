@@ -98,7 +98,7 @@ fn main() -> AnyResult<()> {
     }
     places::log_to(&data.join("logs"))?;
     let settings = lo12_menu::Settings::read(&data.join("settings.ini"))?;
-    mods::turn_on(&data.join("mods"))?;
+    mods::turn_on(&data)?;
     let dol = sb4_dol::Dol::parse(std::fs::read(disc.join("sys/main.dol"))?)?;
     let (boot_bin, bi2_bin, fst_bin, ios) = boot::read_boot_files(&disc)?;
     let id = String::from_utf8_lossy(&boot_bin[..6]);

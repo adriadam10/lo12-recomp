@@ -1,4 +1,5 @@
-//! The player's mods: each folder in the data folder's `mods`, laid out for Riivolution, in the order of their names.
+//! The player's mods: each folder in the data folder's `mods`, laid out for Riivolution. Which are on and which wins is the
+//! player's, in the launcher (`lo12_menu::mods`); until it is changed, all of them, in the order of their names.
 //!
 //! Their files take the place of the disc's (`sb4_hw::mods`). A write into the game's own code is not applied, and said:
 //! that code was translated before, and nothing here interprets it.
@@ -8,14 +9,9 @@ use sb4_hw::mods::{Memory, memory, set, write_memory};
 use sb4_runtime::Mem;
 use std::path::Path;
 
-/// Turns on the mods in `folder`. Before the disc is read.
-pub fn turn_on(folder: &Path) -> std::io::Result<()> {
-    if !folder.is_dir() {
-        return Ok(());
-    }
-    let mut mods = std::fs::read_dir(folder)?.map(|entry| Ok(entry?.path())).collect::<std::io::Result<Vec<_>>>()?;
-    mods.retain(|path| path.is_dir());
-    mods.sort();
+/// Turns on the player's mods in the data folder. Before the disc is read.
+pub fn turn_on(data: &Path) -> Result<(), String> {
+    let mods = lo12_menu::mods(data)?;
     for path in &mods {
         eprintln!("[mods] on: {}", path.display());
     }

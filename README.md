@@ -48,6 +48,10 @@ accept. That is all it asks the internet, and the settings turn it off.
 Everything it writes goes to `~/.local/share/lo12-recomp`, or `%LOCALAPPDATA%\lo12-recomp` on Windows: the game, your saves
 (`nand/`) and the logs (`logs/`). `--data DIR` moves it all.
 
+**Mods**: a folder for each one in `mods/`, there too, laid out as Riivolution has it on its SD card (`mods/NAME/riivolution/*.xml` and
+the files it names). In the settings, "Mods" turns each one on or off and puts them in order: if two change the same file, the one
+above wins. What a mod changes in the game's code is not applied.
+
 | Wii Remote | Keyboard and mouse | Gamepad |
 |---|---|---|
 | Pointer | Mouse | |

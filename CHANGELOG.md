@@ -8,6 +8,8 @@ The game's code is prepared again once, as in every update that changes how it i
 
 ### Changes
 
+- The game's code is compiled knowing which parts of it run the most, from 29 of the events played: it takes from 4 to 18 % less of the
+  processor, depending on the event.
 - A page for the mods, to turn each one on or off and to order them.
 - On Linux, the game's window has the program's icon and joins it in the taskbar.
 

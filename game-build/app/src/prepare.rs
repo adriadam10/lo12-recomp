@@ -7,7 +7,7 @@
 //! program does not carry: the player puts it in `common-key.bin`, in the data folder.
 
 use lo12_code::versions::Version;
-use lo12_code::{library, stamp, translate::translate};
+use lo12_code::{library, profile, stamp, translate::translate};
 use wii_disc::{DiscHeader, Error, extract_opened, load_key_file, open_image};
 use wii_library::{compile, compile::Toolchain, toolchain};
 use std::ops::Range;
@@ -113,7 +113,8 @@ fn make_code(game: &Path, folder: &Path) -> lo12_code::Result<()> {
 
 fn compile_with(toolchain: &Toolchain, source: &Path, folder: &Path) -> lo12_code::Result<()> {
     let compiling = Progress::new(COMPILING, "Compiling the game's code");
-    compile::compile(toolchain, stamp(), source, folder, compile::jobs(), &|done| compiling.at(done)).map(drop)
+    let toolchain = Toolchain { profile: Some(profile(folder)?), ..toolchain.clone() };
+    compile::compile(&toolchain, stamp(), source, folder, compile::jobs(), &|done| compiling.at(done)).map(drop)
 }
 
 /// Tells the launcher that the copy is not the one it needs.

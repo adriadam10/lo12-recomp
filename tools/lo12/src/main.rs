@@ -3,9 +3,10 @@
 //! Why: the program does it by itself for the player (`--prepare`), but with a compiler of its own and from a disc image.
 //! Usage, from the repository's root: `cargo run --release -p lo12 -- build [EXTRACTED_DIR] [CODE_DIR]` (default `game`,
 //! the folder that holds `sys/main.dol`, and `data/code`), or `recompile [EXTRACTED_DIR]`, which only writes the source,
-//! in `game-build/code`, or `stamp`, which prints the name of the library this source makes.
+//! in `game-build/code`, or `stamp`, which prints the name of the library this source makes. After CODE_DIR, `count` makes a
+//! library that counts what runs (`tools/train.sh`), and `plain` one without the profile, to measure what it gives.
 
-use lo12_code::{Result, library, stamp, translate::translate};
+use lo12_code::{Result, library, profile, stamp, translate::translate};
 use std::ffi::OsString;
 use std::path::Path;
 use wii_library::compile;
@@ -22,7 +23,7 @@ fn wrapper() -> Option<OsString> {
     std::env::split_paths(&std::env::var_os("PATH")?).map(|folder| folder.join(&name)).find(|path| path.is_file()).map(Into::into)
 }
 
-fn build(game: &Path, folder: &Path) -> Result<()> {
+fn build(game: &Path, folder: &Path, how: &str) -> Result<()> {
     let library = library(folder);
     if library.exists() {
         println!("{} is up to date", library.display());
@@ -31,6 +32,12 @@ fn build(game: &Path, folder: &Path) -> Result<()> {
     println!("{:#?}", translate(game, Path::new(SOURCE))?);
     let mut toolchain = compile::Toolchain::installed().ok_or("no Rust compiler here that can do it")?;
     toolchain.wrapper = wrapper();
+    std::fs::create_dir_all(folder)?;
+    toolchain.profile = match how {
+        "count" => Some(compile::Profile::Count),
+        "plain" => None,
+        _ => Some(profile(folder)?),
+    };
     // sccache counts cargo's variables in what it looks a piece up by, and `cargo run` sets them: without this, a build
     // through it finds nothing of what one without it left, all of ten minutes. (Here, as finding the compiler reads one.)
     let cargos: Vec<OsString> = std::env::vars_os().map(|(name, _)| name).filter(|name| name.to_string_lossy().starts_with("CARGO_")).collect();
@@ -46,15 +53,16 @@ fn build(game: &Path, folder: &Path) -> Result<()> {
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
-        ["build"] => build("game".as_ref(), "data/code".as_ref()),
-        ["build", game] => build(game.as_ref(), "data/code".as_ref()),
-        ["build", game, folder] => build(game.as_ref(), folder.as_ref()),
+        ["build"] => build("game".as_ref(), "data/code".as_ref(), ""),
+        ["build", game] => build(game.as_ref(), "data/code".as_ref(), ""),
+        ["build", game, folder] => build(game.as_ref(), folder.as_ref(), ""),
+        ["build", game, folder, how @ ("count" | "plain")] => build(game.as_ref(), folder.as_ref(), how),
         ["stamp"] => {
             println!("{}", stamp());
             Ok(())
         }
         ["recompile"] => translate("game".as_ref(), SOURCE.as_ref()).map(|stats| println!("{stats:#?}")),
         ["recompile", game] => translate(game.as_ref(), SOURCE.as_ref()).map(|stats| println!("{stats:#?}")),
-        _ => Err("usage: lo12 build [EXTRACTED_DIR] [CODE_DIR] | recompile [EXTRACTED_DIR] | stamp".into()),
+        _ => Err("usage: lo12 build [EXTRACTED_DIR] [CODE_DIR] [count | plain] | recompile [EXTRACTED_DIR] | stamp".into()),
     }
 }

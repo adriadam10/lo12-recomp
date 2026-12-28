@@ -6,7 +6,7 @@
 #        tools/live.sh log                       the end of the log
 #        tools/live.sh stop
 # Orders: game-build/app/src/ctl.rs. DATA: the folder with its saves and settings (scratchpad/live). GAME: the copy (game).
-# PROGRAM: another build of the program, to compare; a package's writes in its data folder's logs/, and LOG says where. The game's code is the one `lo12 build` left in data/code.
+# With a library that counts (tools/train.sh), its counts are left there too. PROGRAM: another build of the program, to compare; a package's writes in its data folder's logs/, and LOG says where. The game's code is the one `lo12 build` left in data/code.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 data=$(realpath -m "${DATA:-scratchpad/live}")
@@ -24,7 +24,7 @@ start)
     [ -e "$data/code" ] || ln -s "$PWD/data/code" "$data/code"
     around=()
     [ -n "${WINDOW:-}" ] || around=(env SDL_AUDIO_DRIVER=dummy gamescope --backend headless -W 1280 -H 720 --)
-    LO12_CTL=$pipe setsid nohup "${around[@]}" "${PROGRAM:-target/release/lo12-game}" --play --data "$data" --disc "${GAME:-game}" "$@" > "$log" 2>&1 < /dev/null &
+    LLVM_PROFILE_FILE=$data/%p.profraw LO12_CTL=$pipe setsid nohup "${around[@]}" "${PROGRAM:-target/release/lo12-game}" --play --data "$data" --disc "${GAME:-game}" "$@" > "$log" 2>&1 < /dev/null &
     echo $! > "$data/pid"
     for _ in {1..100}; do rg -q '^ctl: reading' "$log" && { echo "open; log in $log"; exit 0; }; running || break; sleep 0.1; done
     echo "it did not open:"; tail -n 15 "$log"; exit 1 ;;

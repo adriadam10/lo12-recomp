@@ -24,6 +24,7 @@ The game's code is prepared again once, as in every update that changes how it i
 - Turning the stick round and round swings the Wii Remote around, as the hammer asks (#2).
 - A shake, with X, Y or its key, is as hard as a real one: the landing in the uneven bars takes it, as you touch the ground, and until
   now it could not be nailed (#2).
+- London Party no longer closes on its own as a minigame ends and the city comes back.
 - Trampoline: with Z held (left trigger, left Shift), the stick to a side turns the Wii Remote right over, which is what a somersault
   with a twist asks for. The stick alone leans it too little for that (#2).
 

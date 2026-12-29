@@ -106,7 +106,6 @@ extern "C" fn hle_name_screen(c: &mut Cpu) {
     if typing::keep_open() {
         eprintln!("[name] the keyboard is up");
     }
-    crate::script::reached("name");
     if let Some(what) = typing::take() {
         let saved = c.save_registers();
         typed(c, screen, keyboard, what);

@@ -12,6 +12,7 @@ wii-library.workspace = true
 wii-runtime.workspace = true
 wii-dol.workspace = true
 wii-hw.workspace = true
+wii-orders.workspace = true
 wii-render.workspace = true
 wii-settings.workspace = true
 wii-input.workspace = true

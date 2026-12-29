@@ -1043,6 +1043,7 @@ dependencies = [
  "wii-hw",
  "wii-input",
  "wii-library",
+ "wii-orders",
  "wii-render",
  "wii-runtime",
  "wii-settings",
@@ -2426,13 +2427,13 @@ dependencies = [
 
 [[package]]
 name = "wii-assets"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 
 [[package]]
 name = "wii-audio"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "cpal",
  "wii-runtime",
@@ -2441,8 +2442,8 @@ dependencies = [
 
 [[package]]
 name = "wii-disc"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "bzip2",
  "liblzma",
@@ -2451,13 +2452,13 @@ dependencies = [
 
 [[package]]
 name = "wii-dol"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 
 [[package]]
 name = "wii-formats"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "wii-assets",
  "wii-hd",
@@ -2465,13 +2466,13 @@ dependencies = [
 
 [[package]]
 name = "wii-game"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 
 [[package]]
 name = "wii-gx"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "wii-game",
  "wii-hd",
@@ -2480,8 +2481,8 @@ dependencies = [
 
 [[package]]
 name = "wii-hd"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "bcdec_rs",
  "png",
@@ -2491,8 +2492,8 @@ dependencies = [
 
 [[package]]
 name = "wii-hw"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "libc",
  "objc2 0.6.5",
@@ -2510,12 +2511,13 @@ dependencies = [
 
 [[package]]
 name = "wii-input"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "gilrs",
  "libloading 0.9.1",
  "objc2 0.5.3",
+ "wii-runtime",
  "wii-sdl",
  "wii-settings",
  "windows-sys 0.101.0",
@@ -2523,16 +2525,16 @@ dependencies = [
 
 [[package]]
 name = "wii-j3d"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "wii-assets",
 ]
 
 [[package]]
 name = "wii-library"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "libloading 0.9.1",
  "liblzma",
@@ -2544,8 +2546,8 @@ dependencies = [
 
 [[package]]
 name = "wii-look"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "egui",
  "objc2 0.6.5",
@@ -2568,9 +2570,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "wii-orders"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
+dependencies = [
+ "wii-hw",
+ "wii-input",
+ "wii-render",
+ "wii-runtime",
+ "wii-settings",
+]
+
+[[package]]
 name = "wii-perf"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "libc",
  "windows-sys 0.101.0",
@@ -2578,21 +2592,21 @@ dependencies = [
 
 [[package]]
 name = "wii-ppc"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 
 [[package]]
 name = "wii-presence"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "wii-game",
 ]
 
 [[package]]
 name = "wii-recomp"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "wii-dol",
  "wii-ppc",
@@ -2600,8 +2614,8 @@ dependencies = [
 
 [[package]]
 name = "wii-render"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "ash",
  "bytemuck",
@@ -2631,24 +2645,24 @@ dependencies = [
 
 [[package]]
 name = "wii-runtime"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "wii-sdl"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "libloading 0.9.1",
 ]
 
 [[package]]
 name = "wii-settings"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "objc2-foundation 0.3.2",
  "serde",
@@ -2658,8 +2672,8 @@ dependencies = [
 
 [[package]]
 name = "wii-xr"
-version = "0.3.4"
-source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.4#7a896e4b4e8373e4fded58c22abb46006f300a83"
+version = "0.3.6"
+source = "git+https://github.com/adriadam10/recomp-wii?tag=v0.3.6#20a67339261b6a94dcbdb14640bda745cbb96f99"
 dependencies = [
  "ash",
  "libloading 0.9.1",

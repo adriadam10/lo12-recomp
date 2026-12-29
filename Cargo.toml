@@ -10,17 +10,18 @@ license = "GPL-3.0-or-later"
 
 [workspace.dependencies]
 # The recompiler and what replaces the console: all of one version.
-wii-audio = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.4" }
-wii-disc = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.4" }
-wii-dol = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.4" }
-wii-game = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.4" }
-wii-hw = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.4" }
-wii-input = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.4" }
-wii-library = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.4" }
-wii-recomp = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.4" }
-wii-render = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.4" }
-wii-runtime = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.4" }
-wii-settings = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.4" }
+wii-audio = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.6" }
+wii-disc = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.6" }
+wii-dol = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.6" }
+wii-game = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.6" }
+wii-hw = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.6" }
+wii-input = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.6" }
+wii-library = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.6" }
+wii-orders = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.6" }
+wii-recomp = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.6" }
+wii-render = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.6" }
+wii-runtime = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.6" }
+wii-settings = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.3.6" }
 
 [profile.release]
 debug = 1

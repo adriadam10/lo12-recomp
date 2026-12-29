@@ -10,11 +10,10 @@
 use crate::code::original;
 use crate::remote::{ERR_NONE, call_guest, connected};
 use crate::sound;
-use wii_runtime::{Cpu, GuestFn, Mem};
+use wii_runtime::{Cpu, GuestFn, Mem, clock};
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Mutex, MutexGuard};
-use std::time::{Duration, Instant};
 
 /// What of `lo12.cfg` is here.
 pub const HOOKS: [(&str, GuestFn); 5] = [
@@ -31,9 +30,9 @@ const RATE: u32 = 6000;
 const PACKET_SAMPLES: usize = 40;
 /// A packet is not accepted while this many samples (50 ms) wait to be played.
 const MAX_BACKLOG: usize = 300;
-/// How long the Bluetooth link takes over each command.
-const ENABLE_TIME: Duration = Duration::from_millis(100);
-const COMMAND_TIME: Duration = Duration::from_millis(30);
+/// How long the Bluetooth link takes over each command, in nanoseconds of the game's clock.
+const ENABLE_TIME: u64 = 100_000_000;
+const COMMAND_TIME: u64 = 30_000_000;
 /// The speaker volume WPAD loaded from the console's settings (`BT.SPKV`, 0 to 127), from the small data's register: what
 /// `WPADGetSpeakerVolume` (80344350) reads, and the HOME menu sets.
 const VOLUME: u32 = -0x6FD9i32 as u32;
@@ -44,7 +43,7 @@ const ERR_NOT_SENT: u32 = -2i32 as u32;
 struct Command {
     number: u32,
     callback: u32,
-    due: Instant,
+    due: u64,
 }
 
 struct Link {
@@ -81,7 +80,7 @@ impl Link {
     }
 
     /// Takes a command; false when it needs no time, as switching off a speaker that is off.
-    fn order(&mut self, number: u32, callback: u32, now: Instant) -> bool {
+    fn order(&mut self, number: u32, callback: u32, now: u64) -> bool {
         if number == DISABLE && !self.enabled && self.commands.is_empty() {
             return false;
         }
@@ -92,7 +91,7 @@ impl Link {
     }
 
     /// Applies the next command whose time has come, and gives its callback and whether the speaker went quiet.
-    fn finish(&mut self, now: Instant) -> Option<(u32, bool)> {
+    fn finish(&mut self, now: u64) -> Option<(u32, bool)> {
         let command = self.commands.pop_front_if(|command| command.due <= now)?;
         match command.number {
             ENABLE | ENABLE_AGAIN => (self.enabled, self.playing, self.muted) = (true, false, false),
@@ -128,7 +127,7 @@ pub fn enabled(chan: u32) -> bool {
 pub fn finish(c: &mut Cpu, chan: u32) {
     // (The lock is let go before the callback, which may give the next command.)
     loop {
-        let Some((callback, silenced)) = link(chan).finish(Instant::now()) else { return };
+        let Some((callback, silenced)) = link(chan).finish(clock::now()) else { return };
         if silenced {
             sound::speaker_clear(chan);
         }
@@ -145,7 +144,7 @@ extern "C" fn hle_wpad_control_speaker(c: &mut Cpu) {
         original(0x8034_2d50, c);
         return;
     }
-    let waits = link(chan).order(command, callback, Instant::now());
+    let waits = link(chan).order(command, callback, clock::now());
     if !waits && callback != 0 {
         call_guest(c, callback, chan, ERR_NONE);
     }
@@ -169,7 +168,8 @@ extern "C" fn hle_wpad_can_send_stream_data(c: &mut Cpu) {
         return;
     }
     let streaming = link(chan).streaming();
-    c.r[3] = (streaming && sound::speaker_backlog(chan) < MAX_BACKLOG) as u32;
+    // (What waits is played by the host's clock, and a test run goes by the game's alone.)
+    c.r[3] = (streaming && (clock::is_stepped() || sound::speaker_backlog(chan) < MAX_BACKLOG)) as u32;
 }
 
 /// `WENCGetEncodeData(info, first, samples, how many, out)`: the samples are kept for the send that follows, and the
@@ -210,8 +210,8 @@ mod tests {
 
     #[test]
     fn commands_take_effect_in_order_and_in_time() {
-        let (mut link, start) = (Link::new(), Instant::now());
-        let after = |ms| start + Duration::from_millis(ms);
+        let (mut link, start) = (Link::new(), 0);
+        let after = |ms: u64| start + ms * 1_000_000;
         assert!(!link.order(DISABLE, 1, start), "off already");
         assert!(link.order(ENABLE, 2, start) && link.order(PLAY, 3, start));
         assert_eq!(link.finish(after(99)), None);

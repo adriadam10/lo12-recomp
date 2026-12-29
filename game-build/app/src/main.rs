@@ -4,13 +4,11 @@
 //! `data`, or places.rs's from a package) keeps the settings, the console's storage, the mods and the game's files; `--disc` says where those are
 //! instead. It opens with the launcher, but with `--play`, or `--seconds`, which ends it by itself and writes a picture
 //! a second in the data folder's `shots`. `--prepare` gets the game ready from a disc image and ends (prepare.rs).
-//! For tests: `--dump-audio FILE.wav` (sound.rs) and `--press SCRIPT` (script.rs).
+//! For tests: `--dump-audio FILE.wav` (sound.rs) and `--orders FILE` (recomp-wii's `orders`; `tools/live.sh`).
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod code;
-mod ctl;
-mod draws;
 mod hold;
 mod hooks;
 mod language;
@@ -20,10 +18,10 @@ mod pause;
 mod places;
 mod prepare;
 mod rate;
-mod script;
+mod remote;
 mod sound;
 mod speaker;
-mod remote;
+mod there;
 
 use wii_hw::{GuestOs, Paths, Surround, boot};
 use lo12_code::versions::Version;
@@ -40,6 +38,17 @@ const GUEST_OS: GuestOs = GuestOs { dispatch_interrupt: 0x802e_5860, decrementer
 
 static FRAMES: AtomicU64 = AtomicU64::new(0);
 static DRAWS: AtomicU64 = AtomicU64::new(0);
+/// What a test run is told of this game.
+const TOLD: wii_orders::Game = wii_orders::Game {
+    picture: || FRAMES.load(Ordering::Relaxed),
+    stick: |_| 0,
+    // `speakers`: what each remote's speaker has been sent, in the log.
+    own: &[("speakers", |_| {
+        speaker::report();
+        None
+    })],
+    there: there::is,
+};
 
 struct Options {
     data: PathBuf,
@@ -49,7 +58,7 @@ struct Options {
     prepare: Option<PathBuf>,
     again: bool,
     dump_audio: Option<PathBuf>,
-    press: Option<script::Script>,
+    orders: Option<PathBuf>,
 }
 
 impl Options {
@@ -59,7 +68,7 @@ impl Options {
 }
 
 fn options() -> AnyResult<Options> {
-    let mut options = Options { data: places::data(), disc: None, play: false, seconds: None, prepare: None, again: false, dump_audio: None, press: None };
+    let mut options = Options { data: places::data(), disc: None, play: false, seconds: None, prepare: None, again: false, dump_audio: None, orders: std::env::var_os("LO12_CTL").map(PathBuf::from) };
     let mut args = std::env::args().skip(1);
     while let Some(flag) = args.next() {
         let switch = match flag.as_str() {
@@ -77,7 +86,7 @@ fn options() -> AnyResult<Options> {
             "--disc" => options.disc = Some(value.into()),
             "--prepare" => options.prepare = Some(value.into()),
             "--dump-audio" => options.dump_audio = Some(value.into()),
-            "--press" => options.press = Some(value.parse()?),
+            "--orders" => options.orders = Some(value.into()),
             "--seconds" => options.seconds = Some(value.parse()?),
             _ => return Err(format!("unknown option {flag}").into()),
         }
@@ -119,6 +128,7 @@ fn main() -> AnyResult<()> {
     );
     wii_render::on_failure(wii_hw::crash::report_error);
     let mem = Mem::new();
+    wii_orders::program_ends_at(dol.sections.iter().map(|section| section.end()).chain([dol.bss_address + dol.bss_size]).max().unwrap_or_default());
     wii_hw::crash::attach_memory(mem);
     for section in &dol.sections {
         mem.write_bytes(section.address, dol.section_bytes(section));
@@ -128,6 +138,9 @@ fn main() -> AnyResult<()> {
     mods::write(mem, &dol);
     code::load(&data.join("code"), version)?;
     name::set_place(version.name_screen);
+    if let Some(orders) = &options.orders {
+        wii_orders::start(orders, mem, TOLD).map_err(|e| format!("{}: {e}", orders.display()))?;
+    }
     let _ = wii_hw::EXIT.set(wii_render::exit);
     pause::install(&places::manifest(), data.join("settings.ini"), settings.clone())?;
     let (display, mut sink) = wii_render::create(window(&settings, &data, disc.join("files")))?;
@@ -144,22 +157,16 @@ fn main() -> AnyResult<()> {
     // The second player: a second gamepad, while one is connected, with all that the first one has.
     wii_input::second_is_whole(true);
     wii_input::configure(wii_settings::InputSettings { co_star: wii_settings::CoStar::Gamepad, ..wii_settings::InputSettings::as_in_the_readme() });
-    if options.press.is_some() {
-        script::take_over();
-    }
-    if let Some(pipe) = std::env::var_os("LO12_CTL") {
-        ctl::start(pipe.as_ref(), mem).map_err(|e| format!("LO12_CTL: {e}"))?;
-    }
-    let mut watch = std::env::var_os("LO12_CTL").map(|_| draws::Watch::default());
+    let mut pictures = options.orders.as_ref().map(|_| wii_orders::Pictures::default());
     wii_hw::set_frame_sink(Box::new(move |mut frame| {
-        if let Some(watch) = &mut watch {
-            watch.frame(&frame);
-        }
         // When the console would show it, for the window to show each as long as the others.
         frame.due = wii_hw::next_field();
         FRAMES.store(frame.picture, Ordering::Relaxed);
         let draws = frame.commands.iter().filter(|c| matches!(c, wii_hw::gx::Command::Draw(_))).count();
         DRAWS.fetch_add(draws as u64, Ordering::Relaxed);
+        if let Some(pictures) = &mut pictures {
+            pictures.through(&mut frame);
+        }
         sink(frame);
     }));
     // The game waits for the window at its own wait for the screen, where its sound goes on.
@@ -174,9 +181,6 @@ fn main() -> AnyResult<()> {
         for second in 1.. {
             std::thread::sleep(Duration::from_secs(1));
             eprintln!("[{second:3} s] pictures {} draws {}", FRAMES.load(Ordering::Relaxed), DRAWS.load(Ordering::Relaxed));
-            if let Some(script) = &options.press {
-                script.second(second);
-            }
             if options.seconds.is_some() {
                 wii_render::shoot(data.join(format!("shots/{second:03}.png")));
             }

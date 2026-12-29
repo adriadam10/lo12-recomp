@@ -10,10 +10,9 @@
 use crate::code::original;
 use crate::speaker;
 use wii_input::kpad::{self, Repeat, STATUS_SIZE, Synth};
-use wii_runtime::{Cpu, GuestFn};
+use wii_runtime::{Cpu, GuestFn, clock};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Instant;
 
 /// What of `lo12.cfg` is here.
 pub const HOOKS: [(&str, GuestFn); 4] = [
@@ -83,7 +82,8 @@ struct Reader {
     round: Round,
     synth: Synth,
     repeat: Repeat,
-    last_read: Option<Instant>,
+    /// When, by the game's clock, it was last read.
+    last_read: Option<u64>,
 }
 
 static READERS: Mutex<[Option<Reader>; 2]> = Mutex::new([None, None]);
@@ -113,19 +113,17 @@ extern "C" fn hle_wpad_probe(c: &mut Cpu) {
     c.r[3] = result;
 }
 
-/// The remote of the player on `chan` as it is held now.
+/// The remote of the player on `chan` as it is held now, or was in the recording that is played.
 fn sample(chan: u32) -> Option<wii_input::Remote> {
-    match chan {
+    let remote = wii_orders::through(chan as usize, || match chan {
         0 => Some(wii_input::sample()),
-        1 => {
-            let remote = wii_input::sample_second();
-            if SECOND.swap(remote.is_some(), Ordering::AcqRel) != remote.is_some() {
-                eprintln!("[input] second player's Wii Remote {}", if remote.is_some() { "connected" } else { "gone" });
-            }
-            remote
-        }
+        1 => wii_input::sample_second(),
         _ => None,
+    });
+    if chan == 1 && SECOND.swap(remote.is_some(), Ordering::AcqRel) != remote.is_some() {
+        eprintln!("[input] second player's Wii Remote {}", if remote.is_some() { "connected" } else { "gone" });
     }
+    remote
 }
 
 /// `KPADReadEx(channel, records, how many fit, result)`: the number of records, newest first.
@@ -147,8 +145,8 @@ extern "C" fn hle_kpad_read_ex(c: &mut Cpu) {
     let samples = {
         let mut readers = READERS.lock().unwrap_or_else(|e| e.into_inner());
         let reader = readers[chan as usize].get_or_insert_with(|| Reader { leant: [0.0; 2], round: Round::default(), synth: Synth::core(), repeat: Repeat::default(), last_read: None });
-        let now = Instant::now();
-        let elapsed = reader.last_read.map_or(0.0, |t| (now - t).as_secs_f64());
+        let now = clock::now();
+        let elapsed = reader.last_read.map_or(0.0, |t| now.saturating_sub(t) as f64 / 1e9);
         reader.last_read = Some(now);
         // The game is told of a remote without a Nunchuk, so the stick is free, and it leans the remote, but for a real
         // one. A gamepad with sensors leans it too, and the stick more.

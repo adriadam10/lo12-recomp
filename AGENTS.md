@@ -34,7 +34,8 @@ A static recompilation of *Mario & Sonic at the London 2012 Olympic Games* (Wii)
 - **Text is typed on the computer's keyboard.** While the game's own on-screen keyboard is up, letters, Backspace, Return
   and Escape act on it, and are not buttons; the pointer still works.
 - **The running game takes orders.** `tools/live.sh` opens it, presses, points, types and takes a picture; a way through the
-  game is found with it, not with presses written blind.
+  game is found with it, not with presses written blind. A test run counts time in the game's own fields and never in seconds of
+  the host: whatever answers the game with a time asks `wii_runtime::clock`, or two runs would differ.
 
 - **The game's code is a library the player's machine makes** (`crates/code` and recomp-wii's `library`), with the player's Rust
   compiler or one it downloads. Changing what it is made from (`stamp` in `crates/code/src/lib.rs`, and in recomp-wii its translator and

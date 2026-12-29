@@ -29,12 +29,3 @@ updates:
     # recomp-wii is raised by hand: a new version can make every player compile the game again
     ignore:
       - dependency-name: "wii-*"
-
-  - package-ecosystem: gitsubmodule
-    directory: /
-    schedule:
-      interval: daily
-      time: "09:00"
-      timezone: Europe/Madrid
-    commit-message:
-      prefix: deps

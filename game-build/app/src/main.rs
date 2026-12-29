@@ -3,7 +3,7 @@
 //! Usage: `lo12-game [--data DIR] [--disc DIR] [--play] [--seconds N] [--prepare COPY]`. The data folder (default
 //! `data`, or places.rs's from a package) keeps the settings, the console's storage, the mods and the game's files; `--disc` says where those are
 //! instead. It opens with the launcher, but with `--play`, or `--seconds`, which ends it by itself and writes a picture
-//! a second in the data folder's `shots`. `--prepare` gets the game ready from a disc image and ends (prepare.rs).
+//! a second in the data folder's `shots`. `--prepare` gets the game ready from a disc image and ends (recomp-wii's `prepare`).
 //! For tests: `--dump-audio FILE.wav` (sound.rs) and `--orders FILE` (recomp-wii's `orders`; `tools/live.sh`).
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
@@ -12,11 +12,10 @@ mod code;
 mod hold;
 mod hooks;
 mod language;
+mod menu;
 mod mods;
 mod name;
-mod pause;
 mod places;
-mod prepare;
 mod rate;
 mod remote;
 mod sound;
@@ -26,7 +25,7 @@ mod there;
 use wii_hw::{GuestOs, Paths, Surround, boot};
 use lo12_code::versions::Version;
 use wii_runtime::Mem;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
@@ -104,18 +103,19 @@ const GAME: wii_game::Game = wii_game::Game {
 
 fn main() -> AnyResult<()> {
     wii_game::set(GAME);
+    wii_menu::set(menu::MENU);
     let options = options()?;
     let (data, disc) = (options.data.clone(), options.disc());
     if let Some(copy) = &options.prepare {
-        return Ok(prepare::run(copy, &disc, &data, options.again)?);
+        return prepare(copy, &disc, &data, options.again);
     }
     // (A timed run has a launcher only if a script plays it.)
     let shown = options.seconds.is_none() || std::env::var_os("RECOMP_MENU_SCRIPT").is_some();
-    if shown && launcher(&options)? == lo12_menu::Leave::Quit {
+    if shown && launcher(&options)? == wii_menu::Leave::Quit {
         return Ok(());
     }
     places::log_to(&data.join("logs"))?;
-    let settings = lo12_menu::Settings::read(&data.join("settings.ini"))?;
+    let settings = wii_menu::Settings::read(&data.join("settings.ini"))?;
     mods::turn_on(&data)?;
     let dol = wii_dol::Dol::parse(std::fs::read(disc.join("sys/main.dol"))?)?;
     let (boot_bin, bi2_bin, fst_bin, ios) = boot::read_boot_files(&disc)?;
@@ -142,16 +142,19 @@ fn main() -> AnyResult<()> {
         wii_orders::start(orders, mem, TOLD).map_err(|e| format!("{}: {e}", orders.display()))?;
     }
     let _ = wii_hw::EXIT.set(wii_render::exit);
-    pause::install(&places::manifest(), data.join("settings.ini"), settings.clone())?;
+    wii_menu::pause::install(&places::manifest(), data.join("settings.ini"), settings.clone(), |changed| {
+        sound::set_volume(changed.volume as f32 / 100.0);
+        rate::set_full(changed.is_on(menu::FULL_RATE));
+    })?;
     let (display, mut sink) = wii_render::create(window(&settings, &data, disc.join("files")))?;
-    let system = lo12_menu::system_language();
+    let system = wii_menu::system_language();
     let language = settings.console_language(&system);
     eprintln!("[language] the game starts in {language}, the console's number for it (the settings say {}, the system {system:?})", settings.language);
     language::start(language, data.join("settings.ini"));
     let paths = Paths { disc, nand: data.join("nand"), save_backups: None, language: Some(language), surround: Surround::Off };
     wii_hw::install(mem, GUEST_OS, paths, || {})?;
     sound::start(settings.volume as f32 / 100.0, options.dump_audio.as_deref())?;
-    rate::set_full(settings.full_rate);
+    rate::set_full(settings.is_on(menu::FULL_RATE));
     // The events tell which way a swing goes: a gamepad with sensors is a remote moved as it is.
     wii_input::feel_as_is(true);
     // The second player: a second gamepad, while one is connected, with all that the first one has.
@@ -194,19 +197,40 @@ fn main() -> AnyResult<()> {
     display.run()
 }
 
+/// Gets the game ready from the disc image `copy`, or, if it is empty, from the files already there.
+fn prepare(copy: &Path, disc: &Path, data: &Path, again: bool) -> AnyResult<()> {
+    let code = data.join("code");
+    let accepts = |header: &wii_library::prepare::DiscHeader| {
+        let version = Version::of(&header.game_id).map_err(|e| e.to_string())?;
+        // The library of a version with other code, made or half made: before that version's files go, so that no stop
+        // leaves it with this one's.
+        if code.exists() && !Version::of_copy(disc).is_ok_and(|before| before.same_code(version)) {
+            std::fs::remove_dir_all(&code).map_err(|e| format!("{}: {e}", code.display()))?;
+        }
+        Ok(())
+    };
+    let port = wii_library::prepare::Port {
+        accepts: &accepts,
+        translate: &|game, source| lo12_code::translate::translate(game, source).map(drop),
+        profile: Some(&lo12_code::profile),
+        stamp: lo12_code::stamp(),
+    };
+    wii_library::prepare::run(&port, copy, disc, data, again).map_err(|e| e as _)
+}
+
 /// The window the program opens with: until the player plays or leaves. From another launcher, or with `--play`, only
 /// the set-up, if the game needs it.
-fn launcher(options: &Options) -> Result<lo12_menu::Leave, String> {
+fn launcher(options: &Options) -> Result<wii_menu::Leave, String> {
     let data = &options.data;
-    let check = lo12_menu::Settings::read(&data.join("settings.ini")).is_ok_and(|settings| settings.check_updates);
+    let check = wii_menu::Settings::read(&data.join("settings.ini")).is_ok_and(|settings| settings.check_updates);
     if let Some(installed) = places::updatable().filter(|_| check) {
-        lo12_menu::update::show(lo12_menu::update::News {
+        wii_menu::update::show(wii_menu::update::News {
             update: recomp_update::Update::look(places::releases(), installed, places::VERSION.unwrap_or_default()),
             saves: data.join("nand"),
             backups: data.join("backups"),
         });
     }
-    let launcher = lo12_menu::Launcher {
+    let launcher = wii_menu::Launcher {
         manifest: places::manifest(),
         settings: data.join("settings.ini"),
         data: data.clone(),
@@ -219,7 +243,7 @@ fn launcher(options: &Options) -> Result<lo12_menu::Leave, String> {
 }
 
 /// The game's window, in front, as the player's settings say.
-fn window(settings: &lo12_menu::Settings, data: &std::path::Path, game_files: PathBuf) -> wii_render::Options {
+fn window(settings: &wii_menu::Settings, data: &Path, game_files: PathBuf) -> wii_render::Options {
     use wii_settings::{Vsync, WindowMode};
     wii_render::Options {
         title: "Mario & Sonic at the London 2012 Olympic Games".into(),

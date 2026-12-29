@@ -6,7 +6,7 @@
 |---|---|---|---|
 | [recomp-wii](https://github.com/adriadam10/recomp-wii) | GPL-3.0 | `v0.3.4` | The recompiler and what replaces the console, as a dependency. It comes from FaceShip, with code of wiikit and Dolphin: its `docs/research.md` |
 | [FaceShip](https://github.com/tangerineturtle1/Faceship) | GPL-3.0 | `3aef365` (21/12/2026) | The base, by way of recomp-wii, and here the hooks for threads and the Wii Remote (`game/app/src/hooks.rs`, `remote.rs`); the idea of the orders to a running game (`ctl.rs`) |
-| [recomp-menu](https://github.com/adriadam10/recomp-menu) | MIT | submodule | The launcher's screens (`third_party/recomp-menu`), with Dear ImGui and Nunito: their notices go in the package |
+| [recomp-menu](https://github.com/adriadam10/recomp-menu) | MIT | recomp-wii's submodule | The launcher's screens, by way of recomp-wii's `menu`, with Dear ImGui and Nunito: their notices go in the package |
 
 ## Looked at, not used
 

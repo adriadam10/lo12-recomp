@@ -39,8 +39,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          submodules: recursive
       - uses: ./.github/actions/sdl3
       - uses: mozilla-actions/sccache-action@v0.0.11
       - run: cargo test --workspace --locked
@@ -49,8 +47,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          submodules: recursive
       - uses: ./.github/actions/sdl3
       - uses: mozilla-actions/sccache-action@v0.0.11
       - name: The program
@@ -66,8 +62,6 @@ jobs:
       CMAKE_GENERATOR: Ninja
     steps:
       - uses: actions/checkout@v7
-        with:
-          submodules: recursive
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64

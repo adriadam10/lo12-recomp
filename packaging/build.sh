@@ -70,9 +70,12 @@ sed "s#\"{data}/game/sys/main.dol\"#&, \"{data}/code/$stamp.code\"#" recomplaunc
 grep -q "$stamp" "$folder/recomplauncher.json"
 
 mkdir "$folder/licences"
-cp third_party/recomp-menu/LICENSE "$folder/licences/recomp-menu.txt"
-cp third_party/recomp-menu/fonts/LICENSE-Nunito.txt "$folder/licences/Nunito.txt"
-cp third_party/recomp-menu/third_party/imgui/LICENSE.txt "$folder/licences/imgui.txt"
+# (recomp-menu is a submodule of recomp-wii, in the copy of it that cargo has)
+menu=$(cargo metadata --locked --format-version 1 | grep -o '"manifest_path":"[^"]*/git/checkouts/[^"]*/crates/menu/Cargo.toml"' | cut -d'"' -f4)
+menu=${menu%/crates/menu/Cargo.toml}/third_party/recomp-menu
+cp "$menu/LICENSE" "$folder/licences/recomp-menu.txt"
+cp "$menu/fonts/LICENSE-Nunito.txt" "$folder/licences/Nunito.txt"
+cp "$menu/third_party/imgui/LICENSE.txt" "$folder/licences/imgui.txt"
 cp docs/licences/*.txt "$folder/licences"
 cargo tree --locked -p lo12-game --target "$target" -e normal --prefix none -f '{p}|{l}' | sed 's/ (.*)|/|/; s/ (\*)$//' | sort -u |
     while IFS='|' read -r crate licence; do

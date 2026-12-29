@@ -20,7 +20,7 @@ pub fn updatable() -> Option<Installed> {
 /// Where the program's releases are.
 pub fn releases() -> Source {
     let package = if cfg!(windows) { "-windows-x86_64.zip" } else { "-linux-x86_64.AppImage" };
-    Source { repo: "adriadam10/lo12-recomp".into(), package: package.into(), cache: None }
+    Source { repo: crate::menu::MENU.repo.into(), package: package.into(), cache: None }
 }
 
 /// The folder the program is in, if it came in a package: those have `recomplauncher.json` beside it.

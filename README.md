@@ -83,7 +83,7 @@ A second gamepad is the second player.
 
 | Folder | What is in it |
 |---|---|
-| [crates/](crates/) | What of the disc is translated, and the launcher and menu |
+| [crates/](crates/) | What of the disc is translated |
 | [game-build/](game-build/) | The recompiler's configuration, the program and, once translated, the source of the game's code |
 | [tools/](tools/) | Translating, building and testing |
 | [packaging/](packaging/) | The packages of a release |
@@ -93,7 +93,7 @@ A second gamepad is the second player.
 The recompiler and what replaces the console are [recomp-wii](https://github.com/adriadam10/recomp-wii), which comes from
 [FaceShip](https://github.com/tangerineturtle1/Faceship); cargo fetches it.
 
-After cloning: `git submodule update --init --recursive` and `git config core.hooksPath tools/git`.
+After cloning: `git config core.hooksPath tools/git`.
 
 ## Building from source
 

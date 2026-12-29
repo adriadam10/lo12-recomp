@@ -6,7 +6,7 @@
 //! Here a save is read as if it had the settings' language, and one chosen in the game's Options goes to the settings.
 
 use crate::code::original;
-use lo12_menu::Settings;
+use wii_menu::Settings;
 use wii_runtime::{Cpu, GuestFn};
 use std::path::PathBuf;
 use std::sync::OnceLock;

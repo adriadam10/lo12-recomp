@@ -25,7 +25,8 @@ A static recompilation of *Mario & Sonic at the London 2012 Olympic Games* (Wii)
   game ready may download the Rust compiler, from Rust's site, if the player has none: that is before there is a game.)
 - **Updates only if the player accepts them.** From the first release on; under RecompLauncher the program does not
   check, the launcher does.
-- **One menu and launcher**: [recomp-menu](https://github.com/adriadam10/recomp-menu), with the app's own icon.
+- **One menu and launcher**: [recomp-menu](https://github.com/adriadam10/recomp-menu)'s, by way of recomp-wii's `menu`, with
+  the app's own icon. Here are only its colours, words and languages (`game-build/app/src/menu.rs`).
 - **A compile cache that hits.** sccache, here and in CI. The translated code depends only on recomp-wii's
   `runtime` (processor and memory).
 - **Mods are a basic feature.** Riivolution mods (recomp-wii's `hw`, `riivolution.rs` and `mods.rs`) replace the disc's files as the

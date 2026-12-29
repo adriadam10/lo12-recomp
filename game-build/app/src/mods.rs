@@ -1,5 +1,5 @@
 //! The player's mods: each folder in the data folder's `mods`, laid out for Riivolution. Which are on and which wins is the
-//! player's, in the launcher (`lo12_menu::mods`); until it is changed, all of them, in the order of their names.
+//! player's, in the launcher (`wii_menu::mods`); until it is changed, all of them, in the order of their names.
 //!
 //! Their files take the place of the disc's (`wii_hw::mods`). A write into the game's own code is not applied, and said:
 //! that code was translated before, and nothing here interprets it.
@@ -11,7 +11,7 @@ use std::path::Path;
 
 /// Turns on the player's mods in the data folder. Before the disc is read.
 pub fn turn_on(data: &Path) -> Result<(), String> {
-    let mods = lo12_menu::mods(data)?;
+    let mods = wii_menu::mods(data)?;
     for path in &mods {
         eprintln!("[mods] on: {}", path.display());
     }

@@ -23,6 +23,10 @@ code=$(realpath -m "${CODE:-data/code}") program=${PROGRAM:-target/release/lo12-
 hidden=(env SDL_AUDIO_DRIVER="${LIVE_AUDIO:-dummy}" gamescope --backend headless -W 1280 -H 720 --)
 export LLVM_PROFILE_FILE=$data/%p.profraw
 
+# One script at a time gives a game its orders: two at once press over each other, and neither says so. A script that gives many
+# takes the turn itself for all of them: `. tools/turn.sh; turn`.
+. tools/turn.sh
+
 running() { [ -s "$data/pid" ] && kill -0 "$(cat "$data/pid")" 2> /dev/null; }
 
 case ${1:-} in
@@ -44,13 +48,14 @@ start)
     mkdir -p "$data"; rm -f "$pipe" "$picture"; mkfifo "$pipe"
     [ -e "$data/code" ] || ln -s "$code" "$data/code"
     [ -z "${WINDOW:-}" ] || hidden=()
-    LO12_CTL=$pipe setsid nohup "${hidden[@]}" "$program" --play --data "$data" --disc "$game" "$@" > "$log" 2>&1 < /dev/null &
+    LO12_CTL=$pipe setsid nohup "${hidden[@]}" "$program" --play --data "$data" --disc "$game" "$@" > "$log" 2>&1 < /dev/null 9>&- &
     echo $! > "$data/pid"
     # (The game draws its texts once, into textures: with only the pictures looked at drawn, they would be missing.)
     for _ in {1..100}; do rg -q '^ctl: reading' "$log" && { echo "drawing on" > "$pipe"; echo "open; log in $log"; exit 0; }; running || break; sleep 0.1; done
     echo "it did not open:"; tail -n 15 "$log"; exit 1 ;;
 do)
     running || { echo "not open: tools/live.sh start"; exit 1; }
+    turn
     before=$(wc -l < "$log"); rm -f "$picture"
     { tr ';' '\n' <<< "$2"; echo "shot $picture"; } > "$pipe"
     until tail -n +$((before + 1)) "$log" | rg -q "^ctl: (shot .*written|failed shot)"; do

@@ -67,7 +67,7 @@ above wins. What a mod changes in the game's code is not applied.
 
 A shake goes up and down, or to the side the stick or W A S D are pushed to: discus and trampoline ask for swings to one side. Where the
 game asks you to swing the Wii Remote around, as in the hammer, turn the stick round and round. The stick up raises it and down lowers it,
-for the poses of synchronized swimming.
+for the poses of synchronized swimming. With Z held, the stick to a side turns it right over: a twist, for the somersaults of the trampoline.
 
 A gamepad with motion sensors is moved as the Wii Remote would be: swung, tilted or turned round, each to its side. It has them in its
 Switch or PlayStation mode; as an Xbox one, Windows does not give them.

@@ -150,7 +150,7 @@ extern "C" fn hle_kpad_read_ex(c: &mut Cpu) {
         reader.last_read = Some(now);
         // The game is told of a remote without a Nunchuk, so the stick is free, and it leans the remote, but for a real
         // one. A gamepad with sensors leans it too, and the stick more.
-        reader.leant = follow(reader.leant, crate::hold::leant_by(remote.stick, mem), elapsed as f32);
+        reader.leant = follow(reader.leant, crate::hold::leant_by(&remote, mem), elapsed as f32);
         let round = reader.round.read(remote.stick, elapsed as f32);
         if remote.real.is_none() && reader.leant != [0.0; 2] {
             let lean = Some(reader.leant.map(|push| push * STICK_LEAN));

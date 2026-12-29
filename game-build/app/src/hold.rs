@@ -26,7 +26,7 @@ static HOLD: AtomicU8 = AtomicU8::new(Hold::Menus as u8);
 const PUSHED: f32 = 0.5;
 
 fn hold_of(module: &str) -> Option<Hold> {
-    module.starts_with("GAME_").then(|| match module {
+    module.starts_with("GAME_").then_some(match module {
         "GAME_FENCING" => Hold::Thrust,
         _ => Hold::Pointed,
     })
@@ -73,12 +73,22 @@ fn wanted_sideways(mem: Mem) -> bool {
     system_state(mem).is_some_and(|state| SIDEWAYS.contains(&mem.r32(state + WANTED)))
 }
 
-/// How far the stick at `stick` leans the remote, of 1, to its right and forwards. Pointed at the screen, up raises it: that
-/// is the pose with the arms up, and down the one with them down (synchronized swimming, #2). Sideways, up leans it away.
-pub fn leant_by(stick: [f32; 2], mem: Mem) -> [f32; 2] {
-    let [right, up] = stick;
+/// How much further the stick leans the remote to a side with Z, a button that a remote without a Nunchuk does not have: past
+/// upside down, 110 degrees. The trampoline takes a twist for one that has the buttons under it while it still pulls to
+/// its side by 0.8 g (`GAME_TRAMPOLINE.rso` 0x19af8), and with no more than the 60 of a lean its somersaults had none.
+const TURNED_OVER: f32 = 110.0 / 60.0;
+
+/// How far the player leans the remote, 1 being what the stick alone does, to its right and forwards.
+pub fn leant_by(player: &Remote, mem: Mem) -> [f32; 2] {
     let points = HOLD.load(Ordering::Relaxed) != Hold::Menus as u8 && !wanted_sideways(mem);
-    [right, if points { -up } else { up }]
+    if points { leant_upright(player) } else { player.stick }
+}
+
+/// The same with the remote pointed at the screen, where up raises it: that is the pose with the arms up, and down the one
+/// with them down (synchronized swimming, #2). Sideways, up leans it away.
+fn leant_upright(player: &Remote) -> [f32; 2] {
+    let [right, up] = player.stick;
+    if player.buttons & button::Z != 0 { [right * TURNED_OVER, 0.0] } else { [right, -up] }
 }
 
 /// The remote as the game is to have it, from what the player does. (A real one is held as the game asks already.)
@@ -149,6 +159,19 @@ mod tests {
         }
         // The remote's own 1 and 2 are where they were.
         assert_eq!(sideways(Remote { buttons: button::ONE | button::TWO, ..Remote::default() }).buttons, button::ONE | button::TWO);
+    }
+
+    #[test]
+    fn with_z_the_stick_turns_the_remote_over() {
+        let feels = |buttons, stick| held(Some(leant_upright(&Remote { buttons, stick, ..Remote::default() }).map(|push| push * std::f32::consts::FRAC_PI_3)));
+        // The buttons under it, and still to its side: a twist, for the trampoline.
+        for side in [1.0, -1.0] {
+            let [x, y, z] = feels(button::Z, [side, 0.3]);
+            assert!(x * side < -0.8 && y > 0.0 && z.abs() <= 0.3, "{:?}", [x, y, z]);
+        }
+        assert!(feels(0, [1.0, 0.0])[1] < 0.0);
+        // Up raises it, but not with Z.
+        assert_eq!((leant_upright(&Remote { stick: [0.0, 1.0], ..Remote::default() }), feels(button::Z, [0.0, 1.0])), ([0.0, -1.0], held(None)));
     }
 
     #[test]

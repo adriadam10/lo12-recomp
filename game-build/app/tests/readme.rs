@@ -1,7 +1,10 @@
 //! Every key and button that does something is in the README's table of controls. What the base brings bound and nobody
 //! wrote down reached the players once: the left stick's click ran the game at four times its speed (#2).
 
-use wii_settings::{Action, InputSettings};
+#[path = "../src/controls.rs"]
+mod controls;
+
+use wii_settings::Action;
 
 /// The table's row for an action, by how it begins.
 fn row(action: Action) -> &'static str {
@@ -31,6 +34,7 @@ fn words(name: &str) -> String {
         "RightTrigger" => "right shoulder",
         "LeftTrigger2" => "left trigger",
         "RightTrigger2" => "right trigger",
+        "LeftThumb" => "left stick's click",
         _ if name.starts_with("Arrow") => "arrows",
         _ if name.starts_with("DPad") => "d-pad",
         _ => name.trim_start_matches("Key").trim_start_matches("Digit"),
@@ -47,7 +51,7 @@ fn name(bind: &impl std::fmt::Debug) -> String {
 #[test]
 fn every_control_is_in_the_readme() {
     let readme = include_str!("../../../README.md");
-    let input = InputSettings::as_in_the_readme();
+    let input = controls::controls();
     let keys = input.keyboard.iter_all().filter_map(|(action, _, bind)| Some((2, action, name(&bind?))));
     let buttons = input.gamepad.iter_all().filter_map(|(action, _, bind)| Some((3, action, name(&bind?))));
     let missing: Vec<String> = keys

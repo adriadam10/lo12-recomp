@@ -2,13 +2,17 @@
 
 For players: what changed in each release.
 
-## Unreleased
+## 1.3.0
+
+**The game's pictures show the buttons of what you play with**: your gamepad's or your keyboard's, instead of the Wii Remote's. The game
+got ready by 1.2.0 is still good: there is nothing to prepare again.
 
 ### Changes
 
 - The buttons in the game's pictures are those of what you play with: an Xbox, PlayStation, Nintendo Switch or Steam controller, or the
   keyboard and mouse, and they change as you pick up another. Where the Wii Remote is held sideways, they are the ones that do it
   there. "Buttons shown", in the settings and in the menu while playing, keeps one kind, or the Wii Remote's.
+- A gamepad opens "View Controls" in the events, with the left stick's click: no button of it did what − does.
 
 ## 1.2.0
 

@@ -10,6 +10,7 @@
 
 mod buttons;
 mod code;
+mod controls;
 mod hold;
 mod hooks;
 mod language;
@@ -165,7 +166,7 @@ fn main() -> AnyResult<()> {
     wii_input::configure(wii_settings::InputSettings {
         co_star: wii_settings::CoStar::Gamepad,
         prompts: settings.buttons,
-        ..wii_settings::InputSettings::as_in_the_readme()
+        ..controls::controls()
     });
     let mut pictures = options.orders.as_ref().map(|_| wii_orders::Pictures::default());
     wii_hw::set_frame_sink(Box::new(move |mut frame| {

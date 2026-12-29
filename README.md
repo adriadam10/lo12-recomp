@@ -61,7 +61,7 @@ above wins. What a mod changes in the game's code is not applied.
 | Tilt, and the choice in the menus | W A S D, arrows | Left stick; a gamepad with motion sensors, tilted too |
 | Z, C | Left Shift or left Ctrl, C or middle click | Left trigger, left shoulder |
 | D-pad | R, F, Z, X | D-pad |
-| 1, 2, −, + | 1, 2, Tab, Escape | +: Start |
+| 1, 2, −, + | 1, 2, Tab, Escape | +: Start; −: left stick's click |
 | The program's menu | F2 | Both sticks, View |
 | Pictures a second, on the screen | F3 | |
 
@@ -76,7 +76,7 @@ Where the game holds the Wii Remote sideways (London Party, most Dream Events, c
 the stick, W A S D and the d-pad move where you push them, A is the 2 button, B is 1, Z is B and C is A.
 
 The game's pictures show the buttons of what you play with, and change with it; "Buttons shown", in the settings, keeps one kind. One
-that a gamepad does not have, as −, is shown as the Wii Remote's.
+that a gamepad does not have, as 1, is shown as the Wii Remote's.
 
 When the game asks for your name, just type it: Backspace deletes, Return accepts and Escape leaves.
 

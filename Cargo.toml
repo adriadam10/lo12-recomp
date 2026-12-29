@@ -10,18 +10,18 @@ license = "GPL-3.0-or-later"
 
 [workspace.dependencies]
 # The recompiler and what replaces the console: all of one version.
-wii-audio = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.2" }
-wii-dol = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.2" }
-wii-game = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.2" }
-wii-hw = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.2" }
-wii-input = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.2" }
-wii-library = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.2" }
-wii-menu = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.2" }
-wii-orders = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.2" }
-wii-recomp = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.2" }
-wii-render = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.2" }
-wii-runtime = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.2" }
-wii-settings = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.2" }
+wii-audio = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.3" }
+wii-dol = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.3" }
+wii-game = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.3" }
+wii-hw = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.3" }
+wii-input = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.3" }
+wii-library = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.3" }
+wii-menu = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.3" }
+wii-orders = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.3" }
+wii-recomp = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.3" }
+wii-render = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.3" }
+wii-runtime = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.3" }
+wii-settings = { git = "https://github.com/adriadam10/recomp-wii", tag = "v0.4.3" }
 
 [profile.release]
 debug = 1

@@ -18,9 +18,9 @@ CPU; there is no interpreter or JIT.
 
 ## Status
 
-Early: the first release is 1.0.0 (December 2026). The 31 events of Single Match open and have been tried for a while, alone, at 60
-pictures a second; only the 100 m has been played to the end, and with two players on a split screen. London Party and Bonus Mode
-have not been tried.
+Early: the first release was 1.0.0 (December 2026). The 31 events of Single Match open and have been tried for a while, at 60 pictures a
+second, and their picture compared with Dolphin's; only a few have been played to the end. London Party has been seen from its tutorial
+to its winner, though not in one whole game, and Bonus Mode has been seen whole.
 
 - **Windows 10 or 11, or Linux** from 2022 or newer (glibc 2.35), with an x86-64 processor from 2013 or newer (AVX2) and a graphics
   card that has Vulkan 1.3.

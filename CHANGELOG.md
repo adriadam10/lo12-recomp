@@ -2,9 +2,11 @@
 
 For players: what changed in each release.
 
-## Unreleased
+## 1.2.0
 
-The game's code is prepared again once, as in every update that changes how it is made.
+**London Party can be played, and a gamepad with motion sensors moves the Wii Remote as you move it.** The swimming pool shows its water,
+surfaces seen at a slant are sharp, and the game keeps its own speed on slow screens. The game's code is prepared again once, as in every
+update that changes how it is made.
 
 ### Changes
 
@@ -24,7 +26,13 @@ The game's code is prepared again once, as in every update that changes how it i
 - Turning the stick round and round swings the Wii Remote around, as the hammer asks (#2).
 - A shake, with X, Y or its key, is as hard as a real one: the landing in the uneven bars takes it, as you touch the ground, and until
   now it could not be nailed (#2).
+- The water of the swimming pool shows the pool under it: it showed the scene in rays of colour. Other things drawn with a matrix of
+  their own look right too.
+- Surfaces seen at a slant are as sharp as on the console, and with their own picture: the windows and lane ropes of the pool, the beams
+  of the spotlights in the gymnastics, the floors of the trampoline and the velodrome.
 - London Party no longer closes on its own as a minigame ends and the city comes back.
+- On a screen that refreshes less than 60 times a second (a handheld at 40 Hz, a television at 50 or 30), the game goes at its own speed.
+  It went up to a quarter slower, at the pace of the screen.
 - Trampoline: with Z held (left trigger, left Shift), the stick to a side turns the Wii Remote right over, which is what a somersault
   with a twist asks for. The stick alone leans it too little for that (#2).
 

@@ -12,6 +12,7 @@
 # `name`, the name's keyboard; and `speakers` says what each remote's speaker was sent.
 # DATA: the folder with its saves and settings (scratchpad/live). GAME: the copy (game). CODE: the folder of another library with
 # the game's code (data/code, that of `lo12 build`). With a library that counts (tools/train.sh), its counts are left in DATA too.
+# LIVE_AUDIO: the SDL driver its sound goes to (dummy: nowhere, and not in time), to count its gaps.
 # PROGRAM: another build of the program, to compare; a package's writes in its data folder's logs/, and LOG says where.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -19,7 +20,7 @@ data=$(realpath -m "${DATA:-scratchpad/live}")
 pipe=$data/ctl log=$data/live.log picture=$data/live.png
 [ -z "${LOG:-}" ] || log=$data/$LOG
 code=$(realpath -m "${CODE:-data/code}") program=${PROGRAM:-target/release/lo12-game} game=${GAME:-game}
-hidden=(env SDL_AUDIO_DRIVER=dummy gamescope --backend headless -W 1280 -H 720 --)
+hidden=(env SDL_AUDIO_DRIVER="${LIVE_AUDIO:-dummy}" gamescope --backend headless -W 1280 -H 720 --)
 export LLVM_PROFILE_FILE=$data/%p.profraw
 
 running() { [ -s "$data/pid" ] && kill -0 "$(cat "$data/pid")" 2> /dev/null; }

@@ -7,7 +7,7 @@
 
 use wii_input::{Remote, button};
 use wii_runtime::Mem;
-use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
@@ -21,6 +21,19 @@ enum Hold {
 }
 
 static HOLD: AtomicU8 = AtomicU8::new(Hold::Menus as u8);
+/// Whether the players' buttons are now those of a remote held sideways.
+static SIDEWAYS_NOW: AtomicBool = AtomicBool::new(false);
+
+/// Whether their stick is now the remote's pad too.
+static STICK_IS_PAD: AtomicBool = AtomicBool::new(true);
+
+pub fn sideways_now() -> bool {
+    SIDEWAYS_NOW.load(Ordering::Relaxed)
+}
+
+pub fn stick_is_pad() -> bool {
+    STICK_IS_PAD.load(Ordering::Relaxed)
+}
 
 /// How far the stick is pushed, of 1, to count as the pad.
 const PUSHED: f32 = 0.5;
@@ -96,11 +109,16 @@ pub fn as_held(remote: Remote, mem: Mem) -> Remote {
     if remote.real.is_some() {
         return remote;
     }
-    if paused(mem) {
+    let paused = paused(mem);
+    let turned = !paused && wanted_sideways(mem);
+    let hold = HOLD.load(Ordering::Relaxed);
+    SIDEWAYS_NOW.store(turned, Ordering::Relaxed);
+    STICK_IS_PAD.store(paused || turned || hold == Hold::Menus as u8, Ordering::Relaxed);
+    if paused {
         return with_stick_as_pad(remote);
     }
-    match HOLD.load(Ordering::Relaxed) {
-        _ if wanted_sideways(mem) => sideways(with_stick_as_pad(remote)),
+    match hold {
+        _ if turned => sideways(with_stick_as_pad(remote)),
         hold if hold == Hold::Pointed as u8 => remote,
         hold if hold == Hold::Thrust as u8 => Remote { thrust: true, ..remote },
         _ => with_stick_as_pad(remote),

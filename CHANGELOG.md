@@ -2,6 +2,14 @@
 
 For players: what changed in each release.
 
+## Unreleased
+
+### Changes
+
+- The buttons in the game's pictures are those of what you play with: an Xbox, PlayStation, Nintendo Switch or Steam controller, or the
+  keyboard and mouse, and they change as you pick up another. Where the Wii Remote is held sideways, they are the ones that do it
+  there. "Buttons shown", in the settings and in the menu while playing, keeps one kind, or the Wii Remote's.
+
 ## 1.2.0
 
 **London Party can be played, and a gamepad with motion sensors moves the Wii Remote as you move it.** The swimming pool shows its water,

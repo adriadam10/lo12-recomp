@@ -75,6 +75,9 @@ Switch or PlayStation mode; as an Xbox one, Windows does not give them.
 Where the game holds the Wii Remote sideways (London Party, most Dream Events, cycling, equestrian, football and beach volleyball) there is nothing to turn:
 the stick, W A S D and the d-pad move where you push them, A is the 2 button, B is 1, Z is B and C is A.
 
+The game's pictures show the buttons of what you play with, and change with it; "Buttons shown", in the settings, keeps one kind. One
+that a gamepad does not have, as −, is shown as the Wii Remote's.
+
 When the game asks for your name, just type it: Backspace deletes, Return accepts and Escape leaves.
 
 A second gamepad is the second player.

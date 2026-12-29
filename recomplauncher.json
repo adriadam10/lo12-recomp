@@ -133,6 +133,22 @@
       "defaults": { "smooth": "0" }
     },
     {
+      "id": "buttons",
+      "label": "Buttons shown",
+      "help": "The buttons in the game's pictures: those of what you play with, or always the same.",
+      "group": "Controls",
+      "choices": [
+        { "label": "Automatic", "set": { "buttons": "0" } },
+        { "label": "Xbox", "set": { "buttons": "1" } },
+        { "label": "PlayStation", "set": { "buttons": "2" } },
+        { "label": "Nintendo Switch", "set": { "buttons": "3" } },
+        { "label": "Steam Controller", "set": { "buttons": "6" } },
+        { "label": "Keyboard and mouse", "set": { "buttons": "4" } },
+        { "label": "Wii", "set": { "buttons": "5" } }
+      ],
+      "defaults": { "buttons": "0" }
+    },
+    {
       "id": "volume",
       "label": "Volume",
       "group": "Sound",

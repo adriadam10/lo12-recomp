@@ -8,6 +8,7 @@
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
+mod buttons;
 mod code;
 mod hold;
 mod hooks;
@@ -145,6 +146,7 @@ fn main() -> AnyResult<()> {
     wii_menu::pause::install(&places::manifest(), data.join("settings.ini"), settings.clone(), |changed| {
         sound::set_volume(changed.volume as f32 / 100.0);
         rate::set_full(changed.is_on(menu::FULL_RATE));
+        wii_input::show_buttons(changed.buttons);
     })?;
     let (display, mut sink) = wii_render::create(window(&settings, &data, disc.join("files")))?;
     let system = wii_menu::system_language();
@@ -153,13 +155,18 @@ fn main() -> AnyResult<()> {
     language::start(language, data.join("settings.ini"));
     let paths = Paths { disc, nand: data.join("nand"), save_backups: None, language: Some(language), surround: Surround::Off };
     wii_hw::install(mem, GUEST_OS, paths, || {})?;
+    wii_hw::set_texture_replacements(Some(wii_render::buttons::install(buttons::BUTTONS)?));
     sound::start(settings.volume as f32 / 100.0, options.dump_audio.as_deref())?;
     rate::set_full(settings.is_on(menu::FULL_RATE));
     // The events tell which way a swing goes: a gamepad with sensors is a remote moved as it is.
     wii_input::feel_as_is(true);
     // The second player: a second gamepad, while one is connected, with all that the first one has.
     wii_input::second_is_whole(true);
-    wii_input::configure(wii_settings::InputSettings { co_star: wii_settings::CoStar::Gamepad, ..wii_settings::InputSettings::as_in_the_readme() });
+    wii_input::configure(wii_settings::InputSettings {
+        co_star: wii_settings::CoStar::Gamepad,
+        prompts: settings.buttons,
+        ..wii_settings::InputSettings::as_in_the_readme()
+    });
     let mut pictures = options.orders.as_ref().map(|_| wii_orders::Pictures::default());
     wii_hw::set_frame_sink(Box::new(move |mut frame| {
         // When the console would show it, for the window to show each as long as the others.

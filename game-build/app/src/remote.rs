@@ -37,9 +37,50 @@ fn follow(from: [f32; 2], to: [f32; 2], elapsed: f32) -> [f32; 2] {
     std::array::from_fn(|axis| from[axis] + (to[axis] - from[axis]).clamp(-most, most))
 }
 
+/// How hard the remote is pulled outwards while it is swung round, in g.
+const SWUNG_ROUND: f32 = 3.0;
+/// The stick going round at least this fast, in radians a second, swings the remote round: a turn in a bit over a second.
+/// (The hammer, the ribbon and synchronized swimming look at how the pull changes, and a lean says too little there.)
+const ROUND_SPEED: f32 = 5.0;
+/// How far the stick is pushed, of 1, for its turning to count, the fastest it counts as, and over how many seconds it is
+/// followed: a stick thrown from one side to the other does not go round.
+const ROUND_PUSHED: f32 = 0.6;
+const ROUND_MOST: f32 = 25.0;
+const ROUND_FOLLOWS: f32 = 0.15;
+
+/// The stick going round and round.
+#[derive(Default)]
+struct Round {
+    angle: Option<f32>,
+    speed: f32,
+}
+
+impl Round {
+    /// What the remote feels with the stick at `stick`, `elapsed` seconds after the last read, if it is swung round.
+    fn read(&mut self, stick: [f32; 2], elapsed: f32) -> Option<[f32; 3]> {
+        let [x, y] = stick;
+        let far = x.hypot(y);
+        if far < ROUND_PUSHED {
+            *self = Self::default();
+            return None;
+        }
+        let angle = y.atan2(x);
+        if let Some(before) = self.angle.replace(angle)
+            && elapsed > 0.0
+        {
+            use std::f32::consts::{PI, TAU};
+            let turned = (angle - before + PI).rem_euclid(TAU) - PI;
+            let speed = (turned / elapsed).clamp(-ROUND_MOST, ROUND_MOST);
+            self.speed += (speed - self.speed) * (elapsed / ROUND_FOLLOWS).min(1.0);
+        }
+        (self.speed.abs() > ROUND_SPEED).then(|| [SWUNG_ROUND * x / far, -SWUNG_ROUND * y / far, 0.0])
+    }
+}
+
 struct Reader {
     /// The stick as the remote's lean follows it.
     leant: [f32; 2],
+    round: Round,
     synth: Synth,
     repeat: Repeat,
     last_read: Option<Instant>,
@@ -105,15 +146,20 @@ extern "C" fn hle_kpad_read_ex(c: &mut Cpu) {
     };
     let samples = {
         let mut readers = READERS.lock().unwrap_or_else(|e| e.into_inner());
-        let reader = readers[chan as usize].get_or_insert_with(|| Reader { leant: [0.0; 2], synth: Synth::core(), repeat: Repeat::default(), last_read: None });
+        let reader = readers[chan as usize].get_or_insert_with(|| Reader { leant: [0.0; 2], round: Round::default(), synth: Synth::core(), repeat: Repeat::default(), last_read: None });
         let now = Instant::now();
         let elapsed = reader.last_read.map_or(0.0, |t| (now - t).as_secs_f64());
         reader.last_read = Some(now);
-        // The game is told of a remote without a Nunchuk, so the stick is free, and it leans the remote where neither a
-        // gamepad's sensors nor a real remote does: to its side, and up away from the player.
-        reader.leant = follow(reader.leant, remote.stick, elapsed as f32);
-        if remote.lean.is_none() && remote.real.is_none() && reader.leant != [0.0; 2] {
-            remote.lean = Some(reader.leant.map(|push| push * STICK_LEAN));
+        // The game is told of a remote without a Nunchuk, so the stick is free, and it leans the remote, but for a real
+        // one. A gamepad with sensors leans it too, and the stick more.
+        reader.leant = follow(reader.leant, crate::hold::leant_by(remote.stick, mem), elapsed as f32);
+        let round = reader.round.read(remote.stick, elapsed as f32);
+        if remote.real.is_none() && reader.leant != [0.0; 2] {
+            let lean = Some(reader.leant.map(|push| push * STICK_LEAN));
+            let more = kpad::held(lean);
+            let rest = kpad::held(None);
+            remote.pull = round.or(remote.pull.map(|pull| std::array::from_fn(|axis| pull[axis] + more[axis] - rest[axis])));
+            remote.lean = lean;
         }
         let remote = crate::hold::as_held(remote, mem);
         reader.synth.read(&remote, elapsed, length as usize, &mut reader.repeat)
@@ -162,6 +208,24 @@ extern "C" fn hle_wpad_control_motor(c: &mut Cpu) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_stick_going_round_swings_the_remote_round() {
+        let mut round = Round::default();
+        let mut go = |angle: f32| round.read([angle.cos(), angle.sin()], 1.0 / 60.0);
+        // Two turns a second: soon it is swung, outwards to where the stick is.
+        let last = (0..30).map(|i| go(std::f32::consts::TAU * i as f32 / 30.0)).last().flatten().unwrap();
+        assert!((last[0].hypot(last[1]) - SWUNG_ROUND).abs() < 1e-3 && last[0] > 0.0 && last[1] > 0.0, "{last:?}");
+        // Held still it is only leant again.
+        assert_eq!((0..30).map(|_| go(0.0)).last(), Some(None));
+        // Thrown from side to side, never.
+        let mut round = Round::default();
+        for _ in 0..10 {
+            for x in [1.0, 0.3, -0.3, -1.0, -1.0, -0.3, 0.3, 1.0] {
+                assert_eq!(round.read([x, 0.0], 1.0 / 60.0), None);
+            }
+        }
+    }
 
     #[test]
     fn the_lean_follows_the_stick_as_a_hand_would() {

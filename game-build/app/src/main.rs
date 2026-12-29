@@ -139,7 +139,10 @@ fn main() -> AnyResult<()> {
     wii_hw::install(mem, GUEST_OS, paths, || {})?;
     sound::start(settings.volume as f32 / 100.0, options.dump_audio.as_deref())?;
     rate::set_full(settings.full_rate);
-    // The second player: a second gamepad, while one is connected.
+    // The events tell which way a swing goes: a gamepad with sensors is a remote moved as it is.
+    wii_input::feel_as_is(true);
+    // The second player: a second gamepad, while one is connected, with all that the first one has.
+    wii_input::second_is_whole(true);
     wii_input::configure(wii_settings::InputSettings { co_star: wii_settings::CoStar::Gamepad, ..wii_settings::InputSettings::as_in_the_readme() });
     if options.press.is_some() {
         script::take_over();

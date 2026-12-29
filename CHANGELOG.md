@@ -12,6 +12,15 @@ The game's code is prepared again once, as in every update that changes how it i
   processor, depending on the event.
 - A page for the mods, to turn each one on or off and to order them.
 - On Linux, the game's window has the program's icon and joins it in the taskbar.
+- London Party: the stick, W A S D and the d-pad move where you push them. They were a quarter turn off, and the buttons were not
+  the ones it asks for (#3).
+- A gamepad with motion sensors is moved as the Wii Remote would be: the game is told which way it is swung, and not only that it is
+  shaken. Its left stick tilts too, which it did not do with sensors (#2).
+- The stick up raises the Wii Remote where it points at the screen, and down lowers it, as the poses of synchronized swimming ask: it was
+  the other way round (#2).
+- A second gamepad has the stick, the d-pad and every button: it only had A, B and the shake, and its player could not move in London
+  Party nor in the events that hold the Wii Remote sideways.
+- Turning the stick round and round swings the Wii Remote around, as the hammer asks (#2).
 
 ## 1.1.0
 

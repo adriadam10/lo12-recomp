@@ -12,34 +12,15 @@ use std::sync::atomic::{AtomicU8, Ordering};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
 enum Hold {
-    /// The menus: pointed at the screen.
+    /// The menus, and London Party: the stick is the pad.
     Menus,
-    /// An event with the remote upright or pointed at the screen.
+    /// An event, with the remote upright or pointed at the screen unless the game wants it sideways.
     Pointed,
     /// The same, and swung only to thrust it at the screen.
     Thrust,
-    Sideways,
 }
 
 static HOLD: AtomicU8 = AtomicU8::new(Hold::Menus as u8);
-
-/// The events whose own page (`How to Hold`) asks for the remote sideways, played with it alone.
-const SIDEWAYS: [&str; 14] = [
-    "GAME_BEACHVOLLEY",
-    "GAME_BICYCLE",
-    "GAME_EQUESTRIAN",
-    "GAME_FOOTBALL",
-    "GAME_DREAM_DISCUS",
-    "GAME_DREAM_EQUESTRIAN",
-    "GAME_DREAM_FENCING",
-    "GAME_DREAM_HURDLES",
-    "GAME_DREAM_LONGJUMP",
-    "GAME_DREAM_SAILING",
-    "GAME_DREAM_SPRINT",
-    "GAME_DREAM_SYNCHRO",
-    "GAME_DREAM_TRAMPOLINE",
-    "GAME_DREAM_UNEVENBARS",
-];
 
 /// How far the stick is pushed, of 1, to count as the pad.
 const PUSHED: f32 = 0.5;
@@ -47,7 +28,6 @@ const PUSHED: f32 = 0.5;
 fn hold_of(module: &str) -> Option<Hold> {
     module.starts_with("GAME_").then(|| match module {
         "GAME_FENCING" => Hold::Thrust,
-        _ if SIDEWAYS.contains(&module) => Hold::Sideways,
         _ => Hold::Pointed,
     })
 }
@@ -71,12 +51,34 @@ const SERVICES: u32 = 0x8061_12A8;
 const SYSTEM_STATE: u32 = 0x8053_4AF8;
 /// In it: what is paused (`CPauseControl`'s, that its `IsPause` looks at), a bit for each thing, or 0.
 const PAUSED: u32 = 0x44;
+/// In it: how what is being played has the remote held, which the game's `IsCtrlSideway` goes by: always sideways, or
+/// sideways unless it has a Nunchuk (ours never does). The rest is upright, and the menus.
+const WANTED: u32 = 0xAC;
+const SIDEWAYS: [u32; 2] = [1, 3];
+
+/// The service with the system's state, once the game has made it.
+fn system_state(mem: Mem) -> Option<u32> {
+    let follow = |address: u32| (address != 0).then(|| mem.r32(address)).filter(|&to| to != 0);
+    follow(SERVICES).and_then(follow).and_then(|list| follow(list + 4 * mem.r32(SYSTEM_STATE)))
+}
 
 /// Whether the game's own pause menu is up. It has the pad as every menu, however the event holds the remote.
 fn paused(mem: Mem) -> bool {
-    let follow = |address: u32| (address != 0).then(|| mem.r32(address)).filter(|&to| to != 0);
-    let state = follow(SERVICES).and_then(follow).and_then(|list| follow(list + 4 * mem.r32(SYSTEM_STATE)));
-    state.is_some_and(|state| mem.r32(state + PAUSED) != 0)
+    system_state(mem).is_some_and(|state| mem.r32(state + PAUSED) != 0)
+}
+
+/// Whether the game wants the remote sideways now. It says so in the events that do and all over London Party, which is
+/// one module with its map, its games and its stickers (#3).
+fn wanted_sideways(mem: Mem) -> bool {
+    system_state(mem).is_some_and(|state| SIDEWAYS.contains(&mem.r32(state + WANTED)))
+}
+
+/// How far the stick at `stick` leans the remote, of 1, to its right and forwards. Pointed at the screen, up raises it: that
+/// is the pose with the arms up, and down the one with them down (synchronized swimming, #2). Sideways, up leans it away.
+pub fn leant_by(stick: [f32; 2], mem: Mem) -> [f32; 2] {
+    let [right, up] = stick;
+    let points = HOLD.load(Ordering::Relaxed) != Hold::Menus as u8 && !wanted_sideways(mem);
+    [right, if points { -up } else { up }]
 }
 
 /// The remote as the game is to have it, from what the player does. (A real one is held as the game asks already.)
@@ -84,10 +86,13 @@ pub fn as_held(remote: Remote, mem: Mem) -> Remote {
     if remote.real.is_some() {
         return remote;
     }
+    if paused(mem) {
+        return with_stick_as_pad(remote);
+    }
     match HOLD.load(Ordering::Relaxed) {
-        hold if hold == Hold::Sideways as u8 && !paused(mem) => sideways(with_stick_as_pad(remote)),
-        hold if hold == Hold::Pointed as u8 && !paused(mem) => remote,
-        hold if hold == Hold::Thrust as u8 && !paused(mem) => Remote { thrust: true, ..remote },
+        _ if wanted_sideways(mem) => sideways(with_stick_as_pad(remote)),
+        hold if hold == Hold::Pointed as u8 => remote,
+        hold if hold == Hold::Thrust as u8 => Remote { thrust: true, ..remote },
         _ => with_stick_as_pad(remote),
     }
 }
@@ -120,6 +125,7 @@ fn sideways(mut remote: Remote) -> Remote {
     remote.buttons = TURNED.iter().filter(|(from, _)| remote.buttons & from != 0).fold(same, |all, (_, to)| all | to);
     // To the player's right is towards the remote's tail, and away from the player its right side.
     remote.lean = remote.lean.map(|[right, forwards]| [forwards, -right]);
+    remote.pull = remote.pull.map(|[right, down, tail]| [-tail, down, right]);
     // (The stick is the pad here, and does not say which way a shake goes: these events want it up and down.)
     remote.stick = [0.0; 2];
     remote
@@ -128,12 +134,19 @@ fn sideways(mut remote: Remote) -> Remote {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use wii_input::kpad::held;
 
     #[test]
     fn a_remote_held_sideways_is_a_quarter_turn_off() {
         let player = Remote { buttons: button::RIGHT | button::B | button::PLUS, lean: Some([0.5, 0.25]), ..Remote::default() };
         let turned = sideways(player);
         assert_eq!((turned.buttons, turned.lean), (button::DOWN | button::ONE | button::PLUS, Some([0.25, -0.5])));
+        // What it feels turns as its lean does.
+        let felt = |lean| sideways(Remote { pull: Some(held(lean)), ..Remote::default() }).pull;
+        for lean in [[0.5, 0.0], [0.0, 0.25]] {
+            let (got, want) = (felt(Some(lean)).unwrap(), held(Some([lean[1], -lean[0]])));
+            assert!(got.iter().zip(want).all(|(got, want)| (got - want).abs() < 1e-6), "{got:?} {want:?}");
+        }
         // The remote's own 1 and 2 are where they were.
         assert_eq!(sideways(Remote { buttons: button::ONE | button::TWO, ..Remote::default() }).buttons, button::ONE | button::TWO);
     }
@@ -146,6 +159,6 @@ mod tests {
 
     #[test]
     fn only_events_are_held_in_some_way() {
-        assert_eq!((hold_of("TITLE"), hold_of("GAME_RUN100M"), hold_of("GAME_FOOTBALL")), (None, Some(Hold::Pointed), Some(Hold::Sideways)));
+        assert_eq!((hold_of("TITLE"), hold_of("GAME_RUN100M"), hold_of("GAME_FOOTBALL")), (None, Some(Hold::Pointed), Some(Hold::Pointed)));
     }
 }

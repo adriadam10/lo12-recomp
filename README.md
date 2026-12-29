@@ -65,10 +65,15 @@ above wins. What a mod changes in the game's code is not applied.
 | The program's menu | F2 | Both sticks, View |
 | Pictures a second, on the screen | F3 | |
 
-A shake goes up and down, or to the side the stick or W A S D are pushed to: discus and trampoline ask for swings to one side.
+A shake goes up and down, or to the side the stick or W A S D are pushed to: discus and trampoline ask for swings to one side. Where the
+game asks you to swing the Wii Remote around, as in the hammer, turn the stick round and round. The stick up raises it and down lowers it,
+for the poses of synchronized swimming.
 
-In the events that hold the Wii Remote sideways (most Dream Events, cycling, equestrian, football and beach volleyball) there is nothing to turn: the stick,
-W A S D and the d-pad move where you push them, A is the 2 button, B is 1, Z is B and C is A.
+A gamepad with motion sensors is moved as the Wii Remote would be: swung, tilted or turned round, each to its side. It has them in its
+Switch or PlayStation mode; as an Xbox one, Windows does not give them.
+
+Where the game holds the Wii Remote sideways (London Party, most Dream Events, cycling, equestrian, football and beach volleyball) there is nothing to turn:
+the stick, W A S D and the d-pad move where you push them, A is the 2 button, B is 1, Z is B and C is A.
 
 When the game asks for your name, just type it: Backspace deletes, Return accepts and Escape leaves.
 
